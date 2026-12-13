@@ -11,6 +11,7 @@ export default function Navbar() {
     { name: "Home", href: "/" },
     { name: "Features", href: "#features" },
     { name: "How it works", href: "#how-it-works" },
+    { name: "FAQ", href: "#faq" },
 
   ];
 
@@ -31,12 +32,12 @@ export default function Navbar() {
           </Link>
 
           {/* Desktop Navigation */}
-          <div className="hidden items-center gap-8 md:flex">
+          <div className="hidden items-center gap-2  md:flex">
             {navLinks.map((link) => (
               <Link
                 key={link.name}
                 href={link.href}
-                className="text-sm text-neutral-400 font-semibold transition-colors duration-300 hover:text-white"
+                className="text-sm text-neutral-400 font-semibold transition-colors duration-300 hover:text-white hover:bg-[#222222] px-4 py-2 rounded-xl"
               >
                 <h1>{link.name}</h1>
               </Link>

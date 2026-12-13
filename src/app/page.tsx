@@ -1,8 +1,18 @@
+import FAQ from "@/components/landing/FAQ";
+import Features from "@/components/landing/Features";
+import FinalCTA from "@/components/landing/FinalCTA";
 import HeroSection from "@/components/landing/Hero";
-export default function Home(){
-  return(
+import HowItWorks from "@/components/landing/HowItWorks";
+import WhyChooseUs from "@/components/landing/WhyChooseUs";
+export default function Home() {
+  return (
     <main>
-      <HeroSection/>
+      <HeroSection />
+      <Features />
+      <HowItWorks />
+      <WhyChooseUs />
+      <FAQ />
+      <FinalCTA />
     </main>
-  )
+  );
 }

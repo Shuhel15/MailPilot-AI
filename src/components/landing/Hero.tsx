@@ -1,9 +1,9 @@
-import { DiagramFlowVertical, FileSearchCorner, MoveUpRight, Sparkles } from "lucide-react";
+import { ArrowRight, DiagramFlowVertical, FileSearchCorner, Sparkles } from "lucide-react";
 import Link from "next/link";
 
-const Hero = () => {
+export default function Hero () {
   return (
-    <section className="relative flex min-h-162.5 items-center py-20">
+    <section className="relative flex flex-col items-center py-20 gap-20">
       <div className="grid w-full items-center gap-16 lg:grid-cols-2">
         {/* Left Content */}
         <div className="flex flex-col items-start">
@@ -32,9 +32,9 @@ const Hero = () => {
           <div className="mt-10 flex flex-wrap items-center gap-5">
             <Link
               href="/login"
-              className="group flex justify-center items-center  gap-2 rounded-xl border border-[#333] bg-[#e5e5e5] px-7 py-3.5 text-sm font-bold text-[#171717] shadow-[4px_4px_10px_#0d0d0d,-3px_-3px_8px_#252525] transition-all duration-300 hover:bg-white active:scale-95"
+              className="group flex justify-center items-center text-center  gap-2 rounded-xl border border-[#333] bg-[#e5e5e5] px-7 py-3.5 text-sm font-bold text-[#171717] shadow-[4px_4px_10px_#0d0d0d,-3px_-3px_8px_#252525] transition-all duration-300 hover:bg-white active:scale-95"
             >
-              Start Automating <MoveUpRight size={16} strokeWidth={3} className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 duration-200"/>
+              Start Automating <ArrowRight size={16} strokeWidth={3.5} className=" mt-1 transition-transform group-hover:translate-x-1 duration-200"/>
             </Link>
 
             <Link
@@ -131,7 +131,7 @@ const Hero = () => {
                   return (
                     <div
                       key={item.title}
-                      className="flex items-center justify-between rounded-xl border border-[#292929] bg-[#1d1d1d] px-4 py-3"
+                      className="flex items-center justify-between rounded-xl border border-[#292929] bg-[#1d1d1d] px-4 py-3 hover:scale-105 hover:shadow-black/50 shadow-lg duration-200 ease-in-out"
                     >
                       <div className="flex items-center gap-3">
                         <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#262626] text-neutral-300">
@@ -166,4 +166,4 @@ const Hero = () => {
   );
 };
 
-export default Hero;
+

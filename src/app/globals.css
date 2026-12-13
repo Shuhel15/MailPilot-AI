@@ -79,3 +79,26 @@ p {
     inset 6px 6px 12px #0d0d0d,
     inset -6px -6px 12px #212121;
 }
+
+/* Moving Line */
+@keyframes moving-line {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 40px 0;
+  }
+}
+
+.moving-line {
+  height: 1px;
+  background: repeating-linear-gradient(
+    90deg,
+    #737373 0px,
+    #737373 5px,
+    transparent 5px,
+    transparent 10px
+  );
+  background-size: 40px 1px;
+  animation: moving-line 2s linear infinite;
+}

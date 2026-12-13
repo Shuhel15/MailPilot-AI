@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Noto_Sans, Nunito } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/layout/NavBar";
+import Footer from "@/components/layout/Footer";
 
 const noto_sans = Noto_Sans({
   variable: "--font-noto-sans",
@@ -27,6 +28,7 @@ export default function RootLayout({
         <div className="mx-auto w-full max-w-7xl px-6">
           <Navbar />
           <main>{children}</main>
+          <Footer/>
         </div>
       </body>
     </html>
