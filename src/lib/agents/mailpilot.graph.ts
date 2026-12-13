@@ -1,5 +1,5 @@
 import { StateGraph, START, END } from "@langchain/langgraph";
-
+import {MemorySaver} from "@langchain/langgraph";
 import { MailPilotState } from "@/lib/agents/mailpilot.state";
 import { emailGeneratorNode } from "@/lib/agents/nodes/email-generator.node";
 import {
@@ -28,5 +28,7 @@ const graph = new StateGraph(MailPilotState)
   .addEdge("reviewEmail", END)
   .addEdge("needsRevision",END)
 
+const checkpointer = new MemorySaver();
+
 //Compile Graph
-export const mailpilotGraph = graph.compile();
+export const mailpilotGraph = graph.compile({checkpointer});

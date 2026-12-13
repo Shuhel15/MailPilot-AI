@@ -3,6 +3,11 @@ import { mailpilotGraph } from '@/lib/agents/mailpilot.graph';
 
 export async function GET(){
   try{
+    const config = {
+      configurable:{
+        thread_id: "mailpilot-test-001",
+      }
+    }
     const result = await mailpilotGraph.invoke({
       recipientEmail: "hr@company.com",
       emailDescription: "Job application",
@@ -10,11 +15,14 @@ export async function GET(){
       emailSubject: "",
       emailBody: "",
       emailStatus: "",
-    })
+    },
+  config)
 
+  const savedState = await mailpilotGraph.getState(config)
     return NextResponse.json({
       success: true,
-      result
+      result,
+      savedState: savedState.values
     })
   }catch(error){
     console.error("Graph Execution Error:", error);
