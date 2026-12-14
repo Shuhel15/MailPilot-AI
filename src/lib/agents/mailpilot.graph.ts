@@ -1,34 +1,57 @@
-import { StateGraph, START, END } from "@langchain/langgraph";
-import {MemorySaver} from "@langchain/langgraph";
+
+import {
+  StateGraph,
+  START,
+  END,
+  MemorySaver,
+} from "@langchain/langgraph";
+
 import { MailPilotState } from "@/lib/agents/mailpilot.state";
 import { emailGeneratorNode } from "@/lib/agents/nodes/email-generator.node";
+
 import {
   emailRouting,
   reviewEmailNode,
   needsRevisionNode,
 } from "@/lib/agents/nodes/email-routing.nodes";
 
-const graph = new StateGraph(MailPilotState)
+import {
+  approvalRouting,
+  approvedNode,
+  humanApprovalNode,
+  rejectedNode,
+} from "@/lib/agents/nodes/human-approval.node";
 
-  //Register node
+import { gmailSenderNode } from "@/lib/agents/nodes/gmail-sender.node";
+
+const graph = new StateGraph(MailPilotState)
   .addNode("emailGenerator", emailGeneratorNode)
   .addNode("reviewEmail", reviewEmailNode)
   .addNode("needsRevision", needsRevisionNode)
+  .addNode("humanApproval", humanApprovalNode)
+  .addNode("approved", approvedNode)
+  .addNode("rejected", rejectedNode)
+  .addNode("gmailSender", gmailSenderNode)
 
-  //Connect START to Node
   .addEdge(START, "emailGenerator")
 
-  //Conditional edge
   .addConditionalEdges("emailGenerator", emailRouting, {
     valid: "reviewEmail",
     invalid: "needsRevision",
   })
 
-  //Connect Node to END
-  .addEdge("reviewEmail", END)
-  .addEdge("needsRevision",END)
+  .addEdge("reviewEmail", "humanApproval")
+
+  .addConditionalEdges("humanApproval", approvalRouting, {
+    approved: "approved",
+    rejected: "rejected",
+  })
+
+  .addEdge("approved", "gmailSender")
+  .addEdge("gmailSender", END)
+  .addEdge("rejected", END)
+  .addEdge("needsRevision", END);
 
 const checkpointer = new MemorySaver();
 
-//Compile Graph
-export const mailpilotGraph = graph.compile({checkpointer});
+export const mailpilotGraph = graph.compile({ checkpointer });
