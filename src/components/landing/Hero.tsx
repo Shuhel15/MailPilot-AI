@@ -1,7 +1,16 @@
-import { ArrowRight, DiagramFlowVertical, FileSearchCorner, Sparkles } from "lucide-react";
+"use client";
+import { useSession } from "next-auth/react";
+import {
+  ArrowRight,
+  DiagramFlowVertical,
+  FileSearchCorner,
+  Sparkles,
+} from "lucide-react";
 import Link from "next/link";
 
-export default function Hero () {
+export default function Hero() {
+  const { status } = useSession();
+  const startLink = status === "authenticated" ? "/agent" : "/login";
   return (
     <section className="relative flex flex-col items-center py-20 gap-20">
       <div className="grid w-full items-center gap-16 lg:grid-cols-2">
@@ -31,10 +40,16 @@ export default function Hero () {
           {/* CTA Buttons */}
           <div className="mt-10 flex flex-wrap items-center gap-5">
             <Link
-              href="/login"
-              className="group flex justify-center items-center text-center  gap-2 rounded-xl border border-[#333] bg-[#e5e5e5] px-7 py-3.5 text-sm font-bold text-[#171717] shadow-[4px_4px_10px_#0d0d0d,-3px_-3px_8px_#252525] transition-all duration-300 hover:bg-white active:scale-95"
+              href={startLink}
+              className="group flex justify-center items-center text-center gap-2 rounded-xl border border-[#333] bg-[#e5e5e5] px-7 py-3.5 text-sm font-bold text-[#171717] shadow-[4px_4px_10px_#0d0d0d,-3px_-3px_8px_#252525] transition-all duration-300 hover:bg-white active:scale-95"
             >
-              Start Automating <ArrowRight size={16} strokeWidth={3.5} className=" mt-1 transition-transform group-hover:translate-x-1 duration-200"/>
+              {status === "loading" ? "Loading..." : "Start Automating"}
+
+              <ArrowRight
+                size={16}
+                strokeWidth={3.5}
+                className="mt-1 transition-transform duration-200 group-hover:translate-x-1"
+              />
             </Link>
 
             <Link
@@ -56,9 +71,9 @@ export default function Hero () {
 
         {/* Right Dashboard Visual */}
         <div className="relative">
-          <div className="absolute inset-0 rounded-full bg-white/3 blur-[100px]" />
+          <div className="absolute inset-0 rounded-full bg-white/3 blur-[100px] dashboard-glow" />
 
-          <div className="relative rounded-3xl border border-[#303030] bg-[#1b1b1b] p-5 shadow-[15px_15px_35px_#0d0d0d,-8px_-8px_25px_#202020] sm:p-7">
+          <div className="relative rounded-3xl border border-[#303030] bg-[#1b1b1b] p-5 shadow-[15px_15px_35px_#0d0d0d,-8px_-8px_25px_#202020] dashboard-float sm:p-7">
             {/* Dashboard Header */}
             <div className="flex items-center justify-between border-b border-[#303030] pb-5">
               <div>
@@ -82,7 +97,7 @@ export default function Hero () {
                 <span className="text-xs font-medium text-neutral-400">
                   YOUR AI AGENT
                 </span>
-                <span className="text-xs text-green-400">Running</span>
+                <span className="text-xs text-green-400 animate-pulse">Running...</span>
               </div>
 
               <h3 className="mt-4 text-xl font-bold text-white">
@@ -96,7 +111,7 @@ export default function Hero () {
 
               <div className="mt-5 flex items-center gap-2">
                 <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#303030]">
-                  <div className="h-full w-[75%] rounded-full bg-neutral-300" />
+                  <div className="h-full w-[75%] rounded-full bg-neutral-300 progress-fill" />
                 </div>
                 <span className="text-xs text-neutral-500">75%</span>
               </div>
@@ -131,15 +146,13 @@ export default function Hero () {
                   return (
                     <div
                       key={item.title}
-                      className="flex items-center justify-between rounded-xl border border-[#292929] bg-[#1d1d1d] px-4 py-3 hover:scale-105 hover:shadow-black/50 shadow-lg duration-200 ease-in-out"
+                      className="activity-item flex items-center justify-between rounded-xl border border-[#292929] bg-[#1d1d1d] px-4 py-3 shadow-lg duration-200 ease-in-out hover:scale-[1.02] hover:shadow-black/50"
                     >
                       <div className="flex items-center gap-3">
                         <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#262626] text-neutral-300">
                           <Icon size={16} />
                         </span>
-                        <p className="text-sm text-neutral-300">
-                          {item.title}
-                        </p>
+                        <p className="text-sm text-neutral-300">{item.title}</p>
                       </div>
                       <span className="text-xs text-neutral-600">
                         {item.time}
@@ -152,9 +165,7 @@ export default function Hero () {
 
             {/* Bottom */}
             <div className="mt-5 flex items-center justify-between rounded-xl border border-[#303030] px-4 py-3">
-              <p className="text-xs text-neutral-500">
-                AI Workflow Engine
-              </p>
+              <p className="text-xs text-neutral-500">AI Workflow Engine</p>
               <span className="text-xs font-medium text-white">
                 MailPilot AI ✦
               </span>
@@ -164,6 +175,4 @@ export default function Hero () {
       </div>
     </section>
   );
-};
-
-
+}
