@@ -14,7 +14,7 @@ import {
   Send,
   CheckCircle2,
   LoaderCircle,
-  Trash2
+  Trash2,
 } from "lucide-react";
 
 type AgentWorkspaceProps = {
@@ -53,8 +53,8 @@ export default function AgentWorkspace({
   const [isLoadingDocuments, setIsLoadingDocuments] = useState(true);
   const [isUploading, setIsUploading] = useState(false);
   const [deletingDocumentId, setDeletingDocumentId] = useState<string | null>(
-  null
-);
+    null,
+  );
 
   const [uploadError, setUploadError] = useState("");
   const [uploadSuccess, setUploadSuccess] = useState("");
@@ -149,48 +149,45 @@ export default function AgentWorkspace({
     }
   }
 
-  //Delete document
   // Delete document from Cloudinary and PostgreSQL
-async function handleDeleteDocument(document: Document) {
-  const confirmed = window.confirm(
-    `Are you sure you want to delete "${document.fileName}"?`
-  );
+  async function handleDeleteDocument(document: Document) {
+    const confirmed = window.confirm(
+      `Are you sure you want to delete "${document.fileName}"?`,
+    );
 
-  if (!confirmed) return;
+    if (!confirmed) return;
 
-  setDeletingDocumentId(document.id);
-  setUploadError("");
-  setUploadSuccess("");
+    setDeletingDocumentId(document.id);
+    setUploadError("");
+    setUploadSuccess("");
 
-  try {
-    const response = await fetch(`/api/documents/${document.id}`, {
-      method: "DELETE",
-    });
+    try {
+      const response = await fetch(`/api/documents/${document.id}`, {
+        method: "DELETE",
+      });
 
-    const result = await response.json();
+      const result = await response.json();
 
-    if (!response.ok) {
-      throw new Error(result.error || "Failed to delete document.");
+      if (!response.ok) {
+        throw new Error(result.error || "Failed to delete document.");
+      }
+
+      // Remove deleted document from UI
+      setDocuments((currentDocuments) =>
+        currentDocuments.filter((item) => item.id !== document.id),
+      );
+
+      setUploadSuccess("Document deleted successfully.");
+    } catch (error) {
+      console.error("Delete document error:", error);
+
+      setUploadError(
+        error instanceof Error ? error.message : "Failed to delete document.",
+      );
+    } finally {
+      setDeletingDocumentId(null);
     }
-
-    // Remove deleted document from UI
-    setDocuments((currentDocuments) =>
-      currentDocuments.filter((item) => item.id !== document.id)
-    );
-
-    setUploadSuccess("Document deleted successfully.");
-  } catch (error) {
-    console.error("Delete document error:", error);
-
-    setUploadError(
-      error instanceof Error
-        ? error.message
-        : "Failed to delete document."
-    );
-  } finally {
-    setDeletingDocumentId(null);
   }
-}
 
   const inputClass =
     "w-full rounded-xl border border-[#333333] bg-[#171717] px-4 py-3 text-sm text-white placeholder:text-neutral-600 outline-none shadow-[inset_3px_3px_6px_#101010,inset_-3px_-3px_6px_#222222] transition-all duration-300 focus:border-[#555555]";
@@ -433,27 +430,24 @@ async function handleDeleteDocument(document: Document) {
                         </div>
                       </div>
 
-<div className="flex shrink-0 items-center gap-3">
-  <CheckCircle2
-    size={17}
-    className="text-green-400"
-  />
+                      <div className="flex shrink-0 items-center gap-3">
+                        <CheckCircle2 size={17} className="text-green-400" />
 
-  <button
-    type="button"
-    onClick={() => void handleDeleteDocument(document)}
-    disabled={deletingDocumentId !== null}
-    title="Delete document"
-    aria-label={`Delete ${document.fileName}`}
-    className="flex h-9 w-9 items-center justify-center rounded-lg border border-red-500/15 bg-red-500/5 text-red-400 transition-all hover:border-red-500/30 hover:bg-red-500/10 disabled:cursor-not-allowed disabled:opacity-40"
-  >
-    {deletingDocumentId === document.id ? (
-      <LoaderCircle size={16} className="animate-spin" />
-    ) : (
-      <Trash2 size={16} />
-    )}
-  </button>
-</div>
+                        <button
+                          type="button"
+                          onClick={() => void handleDeleteDocument(document)}
+                          disabled={deletingDocumentId !== null}
+                          title="Delete document"
+                          aria-label={`Delete ${document.fileName}`}
+                          className="flex h-9 w-9 items-center justify-center rounded-lg border border-red-500/15 bg-red-500/5 text-red-400 transition-all hover:border-red-500/30 hover:bg-red-500/10 disabled:cursor-not-allowed disabled:opacity-40"
+                        >
+                          {deletingDocumentId === document.id ? (
+                            <LoaderCircle size={16} className="animate-spin" />
+                          ) : (
+                            <Trash2 size={16} />
+                          )}
+                        </button>
+                      </div>
                     </div>
                   ))}
                 </div>
