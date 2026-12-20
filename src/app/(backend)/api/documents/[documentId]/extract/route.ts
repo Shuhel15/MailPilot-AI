@@ -4,6 +4,8 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { cloudinary } from "@/lib/cloudinary";
 import { loadPdf } from "@/lib/documents/pdf-loader";
+import { chunkDocument } from "@/lib/documents/chunker";
+import { embedDocumentChunks } from "@/lib/documents/embeddings";
 
 type RouteContext = {
   params: Promise<{
@@ -82,6 +84,18 @@ export async function POST(_request: NextRequest, { params }: RouteContext) {
       fileName: document.fileName,
     });
 
+    // Split extracted PDF text into chunks
+    const chunks = await chunkDocument(extractedDocument);
+
+    // Generate embeddings for each chunk
+    const embeddedChunks = await embedDocumentChunks(chunks);
+
+    console.log("Embedding Result:", {
+      totalEmbeddedChunks: embeddedChunks.length,
+      dimensions: embeddedChunks[0]?.embedding.length,
+      firstVectorPreview: embeddedChunks[0]?.embedding.slice(0, 5),
+    });
+
     //Return extracted content
     return NextResponse.json({
       success: true,
@@ -91,6 +105,12 @@ export async function POST(_request: NextRequest, { params }: RouteContext) {
         content: extractedDocument.pageContent,
         metadata: extractedDocument.metadata,
       },
+      totalChunks: chunks.length,
+      chunks: chunks.map((chunk, index) => ({
+        chunkNumber: index + 1,
+        content: chunk.pageContent,
+        metadata: chunk.metadata,
+      })),
     });
   } catch (error) {
     console.error("PDF extraction error:", error);
