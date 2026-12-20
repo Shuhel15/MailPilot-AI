@@ -28,3 +28,7 @@ export async function embedDocumentChunks(chunks: Document[]) {
     embedding: vectors[index],
   }));
 }
+
+export async function embedQueryText(query: string){
+  return embeddingModel.embedQuery(query);
+}

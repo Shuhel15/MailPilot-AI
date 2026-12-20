@@ -5,6 +5,7 @@ import type { UploadApiResponse } from "cloudinary";
 import { auth } from "@/lib/auth";
 import { cloudinary } from "@/lib/cloudinary";
 import { prisma } from "@/lib/prisma";
+import { processPdfDocument } from "@/lib/documents/process-document";
 
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
 
@@ -22,8 +23,8 @@ export async function POST(request: NextRequest) {
 
     if (!userId) {
       return NextResponse.json(
-        { error: "Unauthorized" },
-        { status: 401 }
+        { success: false, error: "Unauthorized" },
+        { status: 401 },
       );
     }
 
@@ -33,24 +34,24 @@ export async function POST(request: NextRequest) {
 
     if (!(file instanceof File)) {
       return NextResponse.json(
-        { error: "Please select a file." },
-        { status: 400 }
+        { success: false, error: "Please select a file." },
+        { status: 400 },
       );
     }
 
     // 3. Validate file type
     if (!ALLOWED_TYPES.includes(file.type)) {
       return NextResponse.json(
-        { error: "Only PDF, DOC and DOCX files are allowed." },
-        { status: 400 }
+        { success: false, error: "Only PDF, DOC and DOCX files are allowed." },
+        { status: 400 },
       );
     }
 
     // 4. Validate file size
     if (file.size > MAX_FILE_SIZE) {
       return NextResponse.json(
-        { error: "File size must be less than 10 MB." },
-        { status: 400 }
+        { success: false, error: "File size must be less than 10 MB." },
+        { status: 400 },
       );
     }
 
@@ -79,14 +80,14 @@ export async function POST(request: NextRequest) {
             }
 
             resolve(result);
-          }
+          },
         );
 
         uploadStream.end(buffer);
-      }
+      },
     );
 
-    // 7. Save document metadata in PostgreSQL
+    // 7. Save document metadata
     const document = await prisma.document.create({
       data: {
         userId,
@@ -97,22 +98,50 @@ export async function POST(request: NextRequest) {
         sizeBytes: result.bytes,
       },
     });
+    console.log("DOCUMENT UPLOADED:", document.id);
 
-    // 8. Return success response
+    // 8. Automatically process PDF files
+    let processingResult = null;
+    
+
+    if (file.type === "application/pdf") {
+          console.log("PDF PROCESSING STARTED:", document.id);
+
+      processingResult = await processPdfDocument(
+        document.id,
+        userId,
+      );
+      console.log("PDF PROCESSING COMPLETED:", processingResult);
+    }
+
+    // 9. Return success response
     return NextResponse.json(
       {
         success: true,
-        message: "Document uploaded successfully.",
+        message: processingResult
+          ? "Document uploaded and processed successfully."
+          : "Document uploaded successfully. Text extraction is currently supported for PDF files.",
         document,
+        processing: processingResult
+          ? {
+              status: "COMPLETED",
+              totalChunks: processingResult.totalChunks,
+            }
+          : {
+              status: "NOT_SUPPORTED",
+            },
       },
-      { status: 201 }
+      { status: 201 },
     );
   } catch (error) {
     console.error("Document upload error:", error);
 
     return NextResponse.json(
-      { error: "Document upload failed." },
-      { status: 500 }
+      {
+        success: false,
+        message: "Document upload or processing failed.",
+      },
+      { status: 500 },
     );
   }
 }
