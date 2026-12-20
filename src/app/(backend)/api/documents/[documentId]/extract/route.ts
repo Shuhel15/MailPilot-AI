@@ -6,6 +6,7 @@ import { cloudinary } from "@/lib/cloudinary";
 import { loadPdf } from "@/lib/documents/pdf-loader";
 import { chunkDocument } from "@/lib/documents/chunker";
 import { embedDocumentChunks } from "@/lib/documents/embeddings";
+import { saveDocumentChunks } from "@/lib/documents/vector-store";
 
 type RouteContext = {
   params: Promise<{
@@ -33,6 +34,7 @@ export async function POST(_request: NextRequest, { params }: RouteContext) {
         userId,
       },
       select: {
+        id: true,
         fileName: true,
         publicId: true,
         format: true,
@@ -96,7 +98,14 @@ export async function POST(_request: NextRequest, { params }: RouteContext) {
       firstVectorPreview: embeddedChunks[0]?.embedding.slice(0, 5),
     });
 
-    //Return extracted content
+    // Save embedded chunks to the database
+    const storageResult = await saveDocumentChunks(document.id, embeddedChunks);
+
+    console.log("Vector Storage Result:", storageResult);
+
+
+
+    
     return NextResponse.json({
       success: true,
       document: {
