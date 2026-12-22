@@ -22,29 +22,63 @@ export async function searchDocuments(
     throw new Error("Search query cannot be empty");
   }
 
-  // Convert user query into an embedding
+  // 1. Convert user query into an embedding
   const queryEmbedding = await embedQueryText(query);
 
-  // Convert embedding array into pgvector format
+  // 2. Convert embedding array into pgvector format
   const vectorString = `[${queryEmbedding.join(",")}]`;
 
-  // Search similar vectors in Neon
+  // 3. Retrieve semantically relevant chunks
+  // 4. Also retrieve important personal information chunks
   const results = await prisma.$queryRaw<RetrievedChunk[]>`
-    SELECT
-      dc.id,
-      dc.content,
-      dc.section,
-      dc.project,
-      dc."chunkIndex",
-      dc.embedding <=> ${vectorString}::vector AS distance
-    FROM "DocumentChunk" dc
-    INNER JOIN "Document" d
-      ON d.id = dc."documentId"
-    WHERE
-      d."userId" = ${userId}
-      AND dc.embedding IS NOT NULL
-    ORDER BY dc.embedding <=> ${vectorString}::vector
-    LIMIT ${limit}
+    WITH semantic_results AS (
+      SELECT
+        dc.id,
+        dc.content,
+        dc.section,
+        dc.project,
+        dc."chunkIndex",
+        dc.embedding <=> ${vectorString}::vector AS distance
+      FROM "DocumentChunk" dc
+      INNER JOIN "Document" d
+        ON d.id = dc."documentId"
+      WHERE
+        d."userId" = ${userId}
+        AND dc.embedding IS NOT NULL
+      ORDER BY dc.embedding <=> ${vectorString}::vector
+      LIMIT ${limit}
+    ),
+
+    important_results AS (
+      SELECT
+        dc.id,
+        dc.content,
+        dc.section,
+        dc.project,
+        dc."chunkIndex",
+        dc.embedding <=> ${vectorString}::vector AS distance
+      FROM "DocumentChunk" dc
+      INNER JOIN "Document" d
+        ON d.id = dc."documentId"
+      WHERE
+        d."userId" = ${userId}
+        AND dc.embedding IS NOT NULL
+        AND (
+          LOWER(COALESCE(dc.section, '')) LIKE '%general information%'
+          OR LOWER(COALESCE(dc.section, '')) LIKE '%contact information%'
+          OR LOWER(COALESCE(dc.section, '')) LIKE '%personal information%'
+        )
+      ORDER BY dc."chunkIndex" ASC
+      LIMIT 2
+    )
+
+    SELECT * FROM semantic_results
+
+    UNION
+
+    SELECT * FROM important_results
+
+    ORDER BY distance ASC
   `;
 
   return results;

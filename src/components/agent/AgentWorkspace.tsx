@@ -34,6 +34,19 @@ type Document = {
   createdAt: string;
 };
 
+type GeneratedEmail = {
+  subject: string;
+  body: string;
+};
+
+type GenerateEmailResponse = {
+  success: boolean;
+  message?: string;
+  error?: string;
+  email?: GeneratedEmail;
+  sources?: unknown[];
+};
+
 function formatFileSize(bytes: number) {
   if (bytes < 1024 * 1024) {
     return `${(bytes / 1024).toFixed(1)} KB`;
@@ -58,6 +71,11 @@ export default function AgentWorkspace({
 
   const [uploadError, setUploadError] = useState("");
   const [uploadSuccess, setUploadSuccess] = useState("");
+
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [generationError, setGenerationError] = useState("");
+  const [emailDraft, setEmailDraft] = useState<GeneratedEmail | null>(null);
+  const [sourceCount, setSourceCount] = useState(0);
 
   // Fetch saved documents from PostgreSQL
   const fetchDocuments = useCallback(async () => {
@@ -146,6 +164,68 @@ export default function AgentWorkspace({
       }
     } finally {
       setIsUploading(false);
+    }
+  }
+
+  // Generate email using AI
+  async function handleGenerateEmail() {
+    // Validate recipient
+    if (!recipient.trim()) {
+      setGenerationError("Please enter recipient email.");
+      return;
+    }
+
+    // Validate email format
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipient.trim())) {
+      setGenerationError("Please enter a valid email address.");
+      return;
+    }
+
+    // Validate purpose
+    if (!purpose.trim()) {
+      setGenerationError("Please describe the purpose of your email.");
+      return;
+    }
+
+    setIsGenerating(true);
+    setGenerationError("");
+    setEmailDraft(null);
+    setSourceCount(0);
+
+    try {
+      const response = await fetch("/api/generate-email", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          recipientEmail: recipient.trim(),
+          emailDescription: purpose.trim(),
+        }),
+      });
+
+      const result: GenerateEmailResponse = await response.json();
+
+      if (!response.ok || !result.success || !result.email) {
+        throw new Error(
+          result.error ||
+            result.message ||
+            "Failed to generate email. Please try again.",
+        );
+      }
+
+      setEmailDraft(result.email);
+      setSourceCount(result.sources?.length ?? 0);
+    } catch (error) {
+      console.error("Email generation error:", error);
+
+      setGenerationError(
+        error instanceof Error
+          ? error.message
+          : "Something went wrong while generating email.",
+      );
+    } finally {
+      setIsGenerating(false);
     }
   }
 
@@ -518,12 +598,30 @@ export default function AgentWorkspace({
               </div>
 
               <button
-                disabled
-                className="mt-6 flex w-full cursor-not-allowed items-center justify-center gap-2 rounded-xl border border-[#383838] bg-[#252525] py-3.5 text-sm font-bold text-neutral-500 shadow-[inset_3px_3px_6px_#101010,inset_-3px_-3px_6px_#303030]"
+                type="button"
+                onClick={() => void handleGenerateEmail()}
+                disabled={isGenerating || !recipient.trim() || !purpose.trim()}
+                className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl border border-[#383838] bg-[#252525] py-3.5 text-sm font-bold text-neutral-200 shadow-[inset_3px_3px_6px_#101010,inset_-3px_-3px_6px_#303030] transition-all hover:bg-[#303030] disabled:cursor-not-allowed disabled:opacity-50"
               >
-                <Sparkles size={16} />
-                Generate Email
+                {isGenerating ? (
+                  <>
+                    <LoaderCircle size={16} className="animate-spin" />
+                    Generating Email...
+                  </>
+                ) : (
+                  <>
+                    <Sparkles size={16} />
+                    Generate Email
+                  </>
+                )}
               </button>
+
+              {generationError && (
+                <div className="mt-4 flex items-start gap-2 rounded-xl border border-red-500/20 bg-red-500/5 p-3 text-sm text-red-400">
+                  <AlertCircle size={16} className="mt-0.5 shrink-0" />
+                  {generationError}
+                </div>
+              )}
 
               <p className="mt-3 text-center text-xs text-neutral-600">
                 AI generation will be connected next.
@@ -547,15 +645,25 @@ export default function AgentWorkspace({
                   </p>
                 </div>
 
-                <span className="inline-flex items-center gap-2 rounded-full border border-yellow-500/20 bg-yellow-500/[0.07] px-3 py-1.5 text-xs font-semibold text-yellow-400">
-                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-yellow-400" />
-                  Awaiting AI
+                <span
+                  className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold ${
+                    emailDraft
+                      ? "border-green-500/20 bg-green-500/[0.07] text-green-400"
+                      : "border-yellow-500/20 bg-yellow-500/[0.07] text-yellow-400"
+                  }`}
+                >
+                  <span
+                    className={`h-1.5 w-1.5 rounded-full animate-pulse ${
+                      emailDraft ? "bg-green-400" : "bg-yellow-400"
+                    }`}
+                  />
+                  {emailDraft ? "Ready for Review" : "Awaiting AI"}
                 </span>
               </div>
 
               <div className="space-y-5 rounded-xl border border-[#303030] bg-[#171717] p-4 shadow-[inset_3px_3px_7px_#101010,inset_-3px_-3px_7px_#222222]">
                 <div>
-                  <p className="text-[11px] font-bold tracking-wider text-neutral-600">
+                  <p className="text-xs font-bold tracking-wider text-neutral-600">
                     TO
                   </p>
 
@@ -565,32 +673,37 @@ export default function AgentWorkspace({
                 </div>
 
                 <div className="border-t border-[#303030] pt-4">
-                  <p className="text-[11px] font-bold tracking-wider text-neutral-600">
-                    SUBJECT
+                  <p className="text-xs uppercase font-bold tracking-wider text-neutral-600">
+                    Subject
                   </p>
-
-                  <p className="mt-2 text-sm text-neutral-500">
-                    Generated email subject will appear here.
-                  </p>
-                </div>
-
-                <div className="border-t border-[#303030] pt-4">
-                  <p className="text-[11px] font-bold tracking-wider text-neutral-600">
-                    MESSAGE
-                  </p>
-
-                  <p className="mt-2 whitespace-pre-wrap text-sm leading-7 text-neutral-500">
-                    Your personalized email will appear here after MailPilot
-                    analyzes your email purpose and saved documents.
+                  <p className="mt-2 text-sm text-neutral-300">
+                    {emailDraft?.subject ||
+                      "Generated email subject will appear here."}
                   </p>
                 </div>
 
                 <div className="border-t border-[#303030] pt-4">
-                  <p className="text-[11px] font-bold tracking-wider text-neutral-600">
+                  <p className="text-xs uppercase font-bold tracking-wider text-neutral-600">
+                    Body
+                  </p>
+                  <p className="mt-2 whitespace-pre-wrap text-sm leading-7 text-neutral-300">
+                    {emailDraft?.body ||
+                      "Your personalized email will appear here after MailPilot analyzes your email purpose and saved documents."}
+                  </p>
+
+                  {emailDraft && (
+                    <p className="mt-3 text-xs text-green-400">
+                      Generated using {sourceCount} relevant document chunks.
+                    </p>
+                  )}
+                </div>
+
+                <div className="border-t border-[#303030] pt-4">
+                  <p className="text-xs font-bold tracking-wider text-neutral-600">
                     ATTACHMENTS
                   </p>
 
-                  <p className="mt-2 text-sm text-neutral-500">
+                  <p className="mt-2 text-sm ">
                     Selected documents will appear here.
                   </p>
                 </div>
