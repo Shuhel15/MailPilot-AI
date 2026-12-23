@@ -1,15 +1,25 @@
-import { MailPilotState } from "@/lib/agents/mailpilot.state";
 
-export async function emailGeneratorNode(state: typeof MailPilotState.State) {
-  console.log("Generating email for:", state.recipientEmail);
+import { MailPilotState } from "@/lib/agents/mailpilot.state";
+import { generateEmailWithRAG } from "@/lib/agents/rag-email-chain";
+
+export async function emailGeneratorNode(
+  state: typeof MailPilotState.State
+) {
+  console.log(
+    "Generating personalized email for:",
+    state.recipientEmail
+  );
+
+  const { emailDraft, retrievedChunks } =
+    await generateEmailWithRAG({
+      userId: state.userId,
+      recipientEmail: state.recipientEmail,
+      emailDescription: state.emailDescription,
+    });
 
   return {
-    emailSubject: "Professional Email from MailPilot",
-    emailBody: `Hello,
-    
-    I am contacting you at ${state.recipientEmail}.
-    
-    Best regards,
-    MailPilot AI`,
+    emailSubject: emailDraft.subject,
+    emailBody: emailDraft.body,
+    sources: retrievedChunks,
   };
 }

@@ -11,7 +11,6 @@ import {
   LogOut,
   Sparkles,
   Paperclip,
-  Send,
   CheckCircle2,
   LoaderCircle,
   Trash2,
@@ -45,6 +44,8 @@ type GenerateEmailResponse = {
   error?: string;
   email?: GeneratedEmail;
   sources?: unknown[];
+  threadId?: string;
+  emailStatus?: string;
 };
 
 function formatFileSize(bytes: number) {
@@ -76,6 +77,12 @@ export default function AgentWorkspace({
   const [generationError, setGenerationError] = useState("");
   const [emailDraft, setEmailDraft] = useState<GeneratedEmail | null>(null);
   const [sourceCount, setSourceCount] = useState(0);
+
+  const [workflowThreadId, setWorkflowThreadId] = useState<string | null>(null);
+
+  const [emailStatus, setEmailStatus] = useState<
+    "DRAFT" | "APPROVED" | "REJECTED"
+  >("DRAFT");
 
   // Fetch saved documents from PostgreSQL
   const fetchDocuments = useCallback(async () => {
@@ -169,6 +176,7 @@ export default function AgentWorkspace({
 
   // Generate email using AI
   async function handleGenerateEmail() {
+    setWorkflowThreadId(null);
     // Validate recipient
     if (!recipient.trim()) {
       setGenerationError("Please enter recipient email.");
@@ -187,6 +195,7 @@ export default function AgentWorkspace({
       return;
     }
 
+    setWorkflowThreadId(null);
     setIsGenerating(true);
     setGenerationError("");
     setEmailDraft(null);
@@ -216,6 +225,8 @@ export default function AgentWorkspace({
 
       setEmailDraft(result.email);
       setSourceCount(result.sources?.length ?? 0);
+      setEmailStatus("DRAFT");
+      setWorkflowThreadId(result.threadId ?? null);
     } catch (error) {
       console.error("Email generation error:", error);
 
@@ -228,6 +239,96 @@ export default function AgentWorkspace({
       setIsGenerating(false);
     }
   }
+
+  // Approve the generated email
+async function handleApproveEmail() {
+  if (!emailDraft?.subject.trim() || !emailDraft?.body.trim()) {
+    setGenerationError("Email subject and body cannot be empty.");
+    return;
+  }
+
+  if (!workflowThreadId) {
+    setGenerationError("Workflow session not found. Please generate the email again.");
+    return;
+  }
+
+  setGenerationError("");
+
+  try {
+    const response = await fetch("/api/agent/approval", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        threadId: workflowThreadId,
+        decision: "approve",
+      }),
+    });
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      throw new Error(result.message || "Email approval failed.");
+    }
+
+    setEmailStatus("APPROVED");
+
+    console.log("Graph approval result:", result);
+  } catch (error) {
+    console.error("Approval error:", error);
+
+    setGenerationError(
+      error instanceof Error
+        ? error.message
+        : "Failed to approve email."
+    );
+  }
+}
+//Reject the generated email
+async function handleRejectEmail() {
+  if (!workflowThreadId) {
+    setGenerationError("Workflow session not found. Please generate the email again.");
+    return;
+  }
+
+  setGenerationError("");
+
+  try {
+    const response = await fetch("/api/agent/approval", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        threadId: workflowThreadId,
+        decision: "reject",
+      }),
+    });
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success) {
+      throw new Error(result.message || "Email rejection failed.");
+    }
+
+    setEmailDraft(null);
+    setEmailStatus("REJECTED");
+    setSourceCount(0);
+    setWorkflowThreadId(null);
+
+    console.log("Graph rejection result:", result);
+  } catch (error) {
+    console.error("Rejection error:", error);
+
+    setGenerationError(
+      error instanceof Error
+        ? error.message
+        : "Failed to reject email."
+    );
+  }
+}
+
 
   // Delete document from Cloudinary and PostgreSQL
   async function handleDeleteDocument(document: Document) {
@@ -629,19 +730,19 @@ export default function AgentWorkspace({
             </section>
 
             {/* Email Preview */}
+
             <section className={cardClass}>
               <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <div className="flex items-center gap-2">
                     <Paperclip size={18} className="text-neutral-300" />
-
                     <h2 className="text-lg font-bold text-white">
                       Email Preview
                     </h2>
                   </div>
 
                   <p className="mt-2 text-sm text-neutral-500">
-                    Review your email before sending.
+                    Review and edit your email before sending.
                   </p>
                 </div>
 
@@ -662,6 +763,7 @@ export default function AgentWorkspace({
               </div>
 
               <div className="space-y-5 rounded-xl border border-[#303030] bg-[#171717] p-4 shadow-[inset_3px_3px_7px_#101010,inset_-3px_-3px_7px_#222222]">
+                {/* Recipient */}
                 <div>
                   <p className="text-xs font-bold tracking-wider text-neutral-600">
                     TO
@@ -672,24 +774,52 @@ export default function AgentWorkspace({
                   </p>
                 </div>
 
+                {/* Editable Subject */}
                 <div className="border-t border-[#303030] pt-4">
-                  <p className="text-xs uppercase font-bold tracking-wider text-neutral-600">
-                    Subject
-                  </p>
-                  <p className="mt-2 text-sm text-neutral-300">
-                    {emailDraft?.subject ||
-                      "Generated email subject will appear here."}
-                  </p>
+                  <label
+                    htmlFor="email-subject"
+                    className="text-xs font-bold tracking-wider text-neutral-600"
+                  >
+                    SUBJECT
+                  </label>
+
+                  <input
+                    id="email-subject"
+                    type="text"
+                    value={emailDraft?.subject ?? ""}
+                    onChange={(e) =>
+                      setEmailDraft((prev) =>
+                        prev ? { ...prev, subject: e.target.value } : prev,
+                      )
+                    }
+                    disabled={!emailDraft}
+                    placeholder="Generated email subject will appear here."
+                    className="mt-2 w-full rounded-lg border border-[#303030] bg-[#202020] px-3 py-3 text-sm text-neutral-200 outline-none transition focus:border-neutral-500 disabled:cursor-not-allowed disabled:opacity-50"
+                  />
                 </div>
 
+                {/* Editable Body */}
                 <div className="border-t border-[#303030] pt-4">
-                  <p className="text-xs uppercase font-bold tracking-wider text-neutral-600">
-                    Body
-                  </p>
-                  <p className="mt-2 whitespace-pre-wrap text-sm leading-7 text-neutral-300">
-                    {emailDraft?.body ||
-                      "Your personalized email will appear here after MailPilot analyzes your email purpose and saved documents."}
-                  </p>
+                  <label
+                    htmlFor="email-body"
+                    className="text-xs font-bold tracking-wider text-neutral-600"
+                  >
+                    BODY
+                  </label>
+
+                  <textarea
+                    id="email-body"
+                    value={emailDraft?.body ?? ""}
+                    onChange={(e) =>
+                      setEmailDraft((prev) =>
+                        prev ? { ...prev, body: e.target.value } : prev,
+                      )
+                    }
+                    disabled={!emailDraft}
+                    rows={12}
+                    placeholder="Your generated email will appear here."
+                    className="mt-2 w-full resize-y rounded-lg border border-[#303030] bg-[#202020] px-3 py-3 text-sm leading-7 text-neutral-300 outline-none transition focus:border-neutral-500 disabled:cursor-not-allowed disabled:opacity-50"
+                  />
 
                   {emailDraft && (
                     <p className="mt-3 text-xs text-green-400">
@@ -698,24 +828,50 @@ export default function AgentWorkspace({
                   )}
                 </div>
 
+                {/* Attachments */}
                 <div className="border-t border-[#303030] pt-4">
                   <p className="text-xs font-bold tracking-wider text-neutral-600">
                     ATTACHMENTS
                   </p>
 
-                  <p className="mt-2 text-sm ">
+                  <p className="mt-2 text-sm text-neutral-400">
                     Selected documents will appear here.
                   </p>
                 </div>
               </div>
 
-              <button
-                disabled
-                className="mt-5 flex w-full cursor-not-allowed items-center justify-center gap-2 rounded-xl border border-[#383838] bg-[#252525] py-3.5 text-sm font-bold text-neutral-500 shadow-[inset_3px_3px_6px_#101010,inset_-3px_-3px_6px_#303030]"
-              >
-                <Send size={16} />
-                Approve & Send Email
-              </button>
+              <div className="mt-5 grid grid-cols-2 gap-3">
+                <button
+                  type="button"
+                  onClick={handleRejectEmail}
+                  disabled={!emailDraft}
+                  className="flex items-center justify-center gap-2 rounded-xl border border-red-500/20 bg-red-500/5 py-3.5 text-sm font-bold text-red-400 transition hover:bg-red-500/10 disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  Reject Email
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleApproveEmail}
+                  disabled={!emailDraft || emailStatus === "APPROVED"}
+                  className="flex items-center justify-center gap-2 rounded-xl border border-green-500/20 bg-green-500/5 py-3.5 text-sm font-bold text-green-400 transition hover:bg-green-500/10 disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  <CheckCircle2 size={16} />
+                  {emailStatus === "APPROVED" ? "Approved" : "Approve Email"}
+                </button>
+              </div>
+
+              {emailStatus === "APPROVED" && (
+                <p className="mt-3 text-center text-xs text-green-400">
+                  Email approved! Ready for the Gmail sending workflow.
+                </p>
+              )}
+
+              {emailStatus === "REJECTED" && (
+                <p className="mt-3 text-center text-xs text-red-400">
+                  Email rejected. Generate a new email to continue.
+                </p>
+              )}
 
               <p className="mt-3 text-center text-xs text-neutral-600">
                 Sending will be enabled after AI and Gmail integration.

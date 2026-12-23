@@ -1,7 +1,9 @@
 
+import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
+
 import { auth } from "@/lib/auth";
-import { generateEmailWithRAG } from "@/lib/agents/rag-email-chain";
+import { mailpilotGraph } from "@/lib/agents/mailpilot.graph";
 
 export async function POST(request: Request) {
   try {
@@ -19,27 +21,62 @@ export async function POST(request: Request) {
 
     const body = await request.json();
 
-    // Generate email using RAG
-    const result = await generateEmailWithRAG({
-      userId: session.user.id,
-      recipientEmail: body.recipientEmail,
-      emailDescription: body.emailDescription,
-    });
+    const recipientEmail = body.recipientEmail?.trim();
+    const emailDescription = body.emailDescription?.trim();
 
-    // Return generated email and sources
+    if (!recipientEmail || !emailDescription) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Recipient email and email description are required.",
+        },
+        { status: 400 }
+      );
+    }
+
+    // Create unique workflow ID
+    const threadId = randomUUID();
+
+    // Start LangGraph workflow
+    const result = await mailpilotGraph.invoke(
+      {
+        userId: session.user.id,
+        recipientEmail,
+        emailDescription,
+        documentsInformation: "",
+        emailSubject: "",
+        emailBody: "",
+        emailStatus: "",
+        sources: [],
+      },
+      {
+        configurable: {
+          thread_id: threadId,
+        },
+      }
+    );
+
+    //Return generated email and workflow information
     return NextResponse.json({
       success: true,
-      email: result.emailDraft,
-      sources: result.retrievedChunks,
+
+      email: {
+        subject: result.emailSubject,
+        body: result.emailBody,
+      },
+
+      sources: result.sources ?? [],
+      threadId,
+      emailStatus: result.emailStatus,
     });
 
   } catch (error) {
-    console.error("RAG Email Generation Error:", error);
+    console.error("LangGraph Email Generation Error:", error);
 
     return NextResponse.json(
       {
         success: false,
-        message: "Failed to generate email",
+        message: "Failed to generate email.",
       },
       { status: 500 }
     );
