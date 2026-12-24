@@ -2,19 +2,44 @@
 import { MailPilotState } from "@/lib/agents/mailpilot.state";
 import { interrupt } from "@langchain/langgraph";
 
-export function humanApprovalNode(state: typeof MailPilotState.State) {
-  const decision = interrupt({
+type ApprovalDecision = {
+  decision: "approve" | "reject";
+  subject?: string;
+  body?: string;
+};
+
+export function humanApprovalNode(
+  state: typeof MailPilotState.State
+) {
+  const approval = interrupt({
     message: "Please review this email and approve or reject it.",
     subject: state.emailSubject,
     body: state.emailBody,
-  }) as string;
+  }) as ApprovalDecision;
+
+  if (approval.decision === "reject") {
+    return {
+      emailStatus: "REJECTED",
+    };
+  }
+
+  if (
+    !approval.subject?.trim() ||
+    !approval.body?.trim()
+  ) {
+    throw new Error("Approved email subject and body cannot be empty.");
+  }
 
   return {
-    emailStatus: decision === "approve" ? "APPROVED" : "REJECTED",
+    emailSubject: approval.subject,
+    emailBody: approval.body,
+    emailStatus: "APPROVED",
   };
 }
 
-export function approvalRouting(state: typeof MailPilotState.State) {
+export function approvalRouting(
+  state: typeof MailPilotState.State
+) {
   return state.emailStatus === "APPROVED"
     ? "approved"
     : "rejected";

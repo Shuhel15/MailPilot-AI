@@ -23,6 +23,11 @@ export async function POST(request: Request) {
 
     const recipientEmail = body.recipientEmail?.trim();
     const emailDescription = body.emailDescription?.trim();
+    const attachmentDocumentIds: string[] = Array.isArray(
+  body.attachmentDocumentIds
+)
+  ? body.attachmentDocumentIds
+  : [];
 
     if (!recipientEmail || !emailDescription) {
       return NextResponse.json(
@@ -39,16 +44,17 @@ export async function POST(request: Request) {
 
     // Start LangGraph workflow
     const result = await mailpilotGraph.invoke(
-      {
-        userId: session.user.id,
-        recipientEmail,
-        emailDescription,
-        documentsInformation: "",
-        emailSubject: "",
-        emailBody: "",
-        emailStatus: "",
-        sources: [],
-      },
+{
+  userId: session.user.id,
+  recipientEmail,
+  emailDescription,
+  documentsInformation: "",
+  attachmentDocumentIds,
+  emailSubject: "",
+  emailBody: "",
+  emailStatus: "",
+  sources: [],
+},
       {
         configurable: {
           thread_id: threadId,

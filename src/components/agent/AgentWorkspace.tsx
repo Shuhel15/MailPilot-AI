@@ -81,8 +81,10 @@ export default function AgentWorkspace({
   const [workflowThreadId, setWorkflowThreadId] = useState<string | null>(null);
 
   const [emailStatus, setEmailStatus] = useState<
-    "DRAFT" | "APPROVED" | "REJECTED"
+    "DRAFT" | "APPROVED" | "REJECTED" | "READY_TO_SEND"
   >("DRAFT");
+
+  const [selectedDocumentIds, setSelectedDocumentIds] = useState<string[]>([]);
 
   // Fetch saved documents from PostgreSQL
   const fetchDocuments = useCallback(async () => {
@@ -210,6 +212,7 @@ export default function AgentWorkspace({
         body: JSON.stringify({
           recipientEmail: recipient.trim(),
           emailDescription: purpose.trim(),
+          attachmentDocumentIds: selectedDocumentIds,
         }),
       });
 
@@ -241,94 +244,98 @@ export default function AgentWorkspace({
   }
 
   // Approve the generated email
-async function handleApproveEmail() {
-  if (!emailDraft?.subject.trim() || !emailDraft?.body.trim()) {
-    setGenerationError("Email subject and body cannot be empty.");
-    return;
-  }
-
-  if (!workflowThreadId) {
-    setGenerationError("Workflow session not found. Please generate the email again.");
-    return;
-  }
-
-  setGenerationError("");
-
-  try {
-    const response = await fetch("/api/agent/approval", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        threadId: workflowThreadId,
-        decision: "approve",
-      }),
-    });
-
-    const result = await response.json();
-
-    if (!response.ok || !result.success) {
-      throw new Error(result.message || "Email approval failed.");
+  async function handleApproveEmail() {
+    if (!emailDraft?.subject.trim() || !emailDraft?.body.trim()) {
+      setGenerationError("Email subject and body cannot be empty.");
+      return;
     }
 
-    setEmailStatus("APPROVED");
-
-    console.log("Graph approval result:", result);
-  } catch (error) {
-    console.error("Approval error:", error);
-
-    setGenerationError(
-      error instanceof Error
-        ? error.message
-        : "Failed to approve email."
-    );
-  }
-}
-//Reject the generated email
-async function handleRejectEmail() {
-  if (!workflowThreadId) {
-    setGenerationError("Workflow session not found. Please generate the email again.");
-    return;
-  }
-
-  setGenerationError("");
-
-  try {
-    const response = await fetch("/api/agent/approval", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        threadId: workflowThreadId,
-        decision: "reject",
-      }),
-    });
-
-    const result = await response.json();
-
-    if (!response.ok || !result.success) {
-      throw new Error(result.message || "Email rejection failed.");
+    if (!workflowThreadId) {
+      setGenerationError(
+        "Workflow session not found. Please generate the email again.",
+      );
+      return;
     }
 
-    setEmailDraft(null);
-    setEmailStatus("REJECTED");
-    setSourceCount(0);
-    setWorkflowThreadId(null);
+    setGenerationError("");
 
-    console.log("Graph rejection result:", result);
-  } catch (error) {
-    console.error("Rejection error:", error);
+    try {
+      const response = await fetch("/api/agent/approval", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          threadId: workflowThreadId,
+          decision: "approve",
 
-    setGenerationError(
-      error instanceof Error
-        ? error.message
-        : "Failed to reject email."
-    );
+          // Send the latest edited email
+          subject: emailDraft.subject,
+          body: emailDraft.body,
+        }),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || "Email approval failed.");
+      }
+
+      setEmailStatus(result.emailStatus);
+
+      console.log("Graph approval result:", result);
+    } catch (error) {
+      console.error("Approval error:", error);
+
+      setGenerationError(
+        error instanceof Error ? error.message : "Failed to approve email.",
+      );
+    }
   }
-}
 
+  //Reject the generated email
+  async function handleRejectEmail() {
+    if (!workflowThreadId) {
+      setGenerationError(
+        "Workflow session not found. Please generate the email again.",
+      );
+      return;
+    }
+
+    setGenerationError("");
+
+    try {
+      const response = await fetch("/api/agent/approval", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          threadId: workflowThreadId,
+          decision: "reject",
+        }),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || "Email rejection failed.");
+      }
+
+      setEmailDraft(null);
+      setEmailStatus("REJECTED");
+      setSourceCount(0);
+      setWorkflowThreadId(null);
+
+      console.log("Graph rejection result:", result);
+    } catch (error) {
+      console.error("Rejection error:", error);
+
+      setGenerationError(
+        error instanceof Error ? error.message : "Failed to reject email.",
+      );
+    }
+  }
 
   // Delete document from Cloudinary and PostgreSQL
   async function handleDeleteDocument(document: Document) {
@@ -377,8 +384,8 @@ async function handleRejectEmail() {
     "rounded-2xl border border-[#292929] bg-[#1b1b1b] p-5 shadow-[6px_6px_15px_#0e0e0e,-4px_-4px_12px_#202020] sm:p-6";
 
   return (
-    <main className="min-h-screen bg-[#171717] px-4 py-8 text-white sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-7xl">
+    <main className="min-h-screen bg-[#171717]  text-white">
+      <div>
         {/* Header */}
         <header className="mb-9 flex flex-wrap items-center justify-between gap-5">
           <div>
@@ -594,6 +601,21 @@ async function handleRejectEmail() {
                       className="flex items-center justify-between gap-3 rounded-xl border border-[#303030] bg-[#171717] p-3 shadow-[inset_2px_2px_5px_#101010,inset_-2px_-2px_5px_#222222]"
                     >
                       <div className="flex min-w-0 items-center gap-3">
+                        <input
+                          type="checkbox"
+                          checked={selectedDocumentIds.includes(document.id)}
+                          disabled={
+                            !document.fileName.toLowerCase().endsWith(".pdf")
+                          }
+                          onChange={(event) => {
+                            setSelectedDocumentIds((current) =>
+                              event.target.checked
+                                ? [...current, document.id]
+                                : current.filter((id) => id !== document.id),
+                            );
+                          }}
+                          className="h-4 w-4 shrink-0 accent-white disabled:cursor-not-allowed"
+                        />
                         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#333333] bg-[#202020] text-neutral-300">
                           <FileText size={18} />
                         </div>
@@ -834,9 +856,33 @@ async function handleRejectEmail() {
                     ATTACHMENTS
                   </p>
 
-                  <p className="mt-2 text-sm text-neutral-400">
-                    Selected documents will appear here.
-                  </p>
+                  {selectedDocumentIds.length > 0 ? (
+                    <div className="mt-3 space-y-2">
+                      {documents
+                        .filter((document) =>
+                          selectedDocumentIds.includes(document.id),
+                        )
+                        .map((document) => (
+                          <div
+                            key={document.id}
+                            className="flex items-center gap-3 rounded-xl border border-[#303030] bg-[#171717] p-3"
+                          >
+                            <FileText
+                              size={18}
+                              className="shrink-0 text-neutral-400"
+                            />
+
+                            <span className="truncate text-sm text-neutral-300">
+                              {document.fileName}
+                            </span>
+                          </div>
+                        ))}
+                    </div>
+                  ) : (
+                    <p className="mt-2 text-sm text-neutral-400">
+                      No documents selected.
+                    </p>
+                  )}
                 </div>
               </div>
 
@@ -844,7 +890,12 @@ async function handleRejectEmail() {
                 <button
                   type="button"
                   onClick={handleRejectEmail}
-                  disabled={!emailDraft}
+                  disabled={
+                    !emailDraft ||
+                    emailStatus === "APPROVED" ||
+                    emailStatus === "READY_TO_SEND" ||
+                    emailStatus === "REJECTED"
+                  }
                   className="flex items-center justify-center gap-2 rounded-xl border border-red-500/20 bg-red-500/5 py-3.5 text-sm font-bold text-red-400 transition hover:bg-red-500/10 disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   Reject Email
@@ -853,11 +904,18 @@ async function handleRejectEmail() {
                 <button
                   type="button"
                   onClick={handleApproveEmail}
-                  disabled={!emailDraft || emailStatus === "APPROVED"}
+                  disabled={
+                    !emailDraft ||
+                    emailStatus === "READY_TO_SEND" ||
+                    emailStatus === "APPROVED"
+                  }
                   className="flex items-center justify-center gap-2 rounded-xl border border-green-500/20 bg-green-500/5 py-3.5 text-sm font-bold text-green-400 transition hover:bg-green-500/10 disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <CheckCircle2 size={16} />
-                  {emailStatus === "APPROVED" ? "Approved" : "Approve Email"}
+
+                  {emailStatus === "READY_TO_SEND" || emailStatus === "APPROVED"
+                    ? "Approved"
+                    : "Approve Email"}
                 </button>
               </div>
 
