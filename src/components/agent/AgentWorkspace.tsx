@@ -14,7 +14,9 @@ import {
   CheckCircle2,
   LoaderCircle,
   Trash2,
+  Loader2,
 } from "lucide-react";
+import toast from "react-hot-toast";
 
 type AgentWorkspaceProps = {
   user: {
@@ -65,6 +67,7 @@ export default function AgentWorkspace({
   const [purpose, setPurpose] = useState("");
 
   const [isLoadingDocuments, setIsLoadingDocuments] = useState(true);
+  const [isSending, setIsSending] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [deletingDocumentId, setDeletingDocumentId] = useState<string | null>(
     null,
@@ -81,7 +84,7 @@ export default function AgentWorkspace({
   const [workflowThreadId, setWorkflowThreadId] = useState<string | null>(null);
 
   const [emailStatus, setEmailStatus] = useState<
-    "DRAFT" | "APPROVED" | "REJECTED" | "READY_TO_SEND"
+    "DRAFT" | "APPROVED" | "REJECTED" | "READY_TO_SEND" | "SENT"
   >("DRAFT");
 
   const [selectedDocumentIds, setSelectedDocumentIds] = useState<string[]>([]);
@@ -243,7 +246,7 @@ export default function AgentWorkspace({
     }
   }
 
-  // Approve the generated email
+  // Approve and send the generated email
   async function handleApproveEmail() {
     if (!emailDraft?.subject.trim() || !emailDraft?.body.trim()) {
       setGenerationError("Email subject and body cannot be empty.");
@@ -257,7 +260,10 @@ export default function AgentWorkspace({
       return;
     }
 
+    if (isSending) return;
+
     setGenerationError("");
+    setIsSending(true);
 
     try {
       const response = await fetch("/api/agent/approval", {
@@ -268,8 +274,6 @@ export default function AgentWorkspace({
         body: JSON.stringify({
           threadId: workflowThreadId,
           decision: "approve",
-
-          // Send the latest edited email
           subject: emailDraft.subject,
           body: emailDraft.body,
         }),
@@ -278,18 +282,28 @@ export default function AgentWorkspace({
       const result = await response.json();
 
       if (!response.ok || !result.success) {
-        throw new Error(result.message || "Email approval failed.");
+        throw new Error(result.message || "Email sending failed.");
       }
 
       setEmailStatus(result.emailStatus);
+
+      if (result.emailStatus === "SENT") {
+        toast.success("Email sent successfully!");
+      } else {
+        toast.error(result.message || "Email was not sent.");
+      }
 
       console.log("Graph approval result:", result);
     } catch (error) {
       console.error("Approval error:", error);
 
-      setGenerationError(
-        error instanceof Error ? error.message : "Failed to approve email.",
-      );
+      const message =
+        error instanceof Error ? error.message : "Failed to send email.";
+
+      setGenerationError(message);
+      toast.error(message);
+    } finally {
+      setIsSending(false);
     }
   }
 
@@ -422,9 +436,9 @@ export default function AgentWorkspace({
             <a
               type="button"
               href="/api/google/connect"
-              className="flex items-center gap-2 rounded-xl border border-[#333333] bg-[#1b1b1b] px-4 py-2.5 text-xs font-semibold text-neutral-300 shadow-[4px_4px_8px_#0d0d0d,-3px_-3px_8px_#252525] transition-all hover:text-white active:scale-95 sm:text-sm"
+              className="group flex items-center gap-2 rounded-xl border border-[#333333] bg-[#1b1b1b] px-4 py-2.5 text-xs font-semibold text-neutral-300 shadow-[4px_4px_8px_#0d0d0d,-3px_-3px_8px_#252525] transition-all hover:text-white active:scale-95 sm:text-sm"
             >
-              <Mail size={15} />
+              <Mail size={15} className="transition-transform group-hover:scale-110 duration-300 ease-in-out" />
               <span className="hidden sm:inline">
                 {connectedGmail ? "Reconnect Gmail" : "Connect Gmail"}
               </span>
@@ -434,22 +448,22 @@ export default function AgentWorkspace({
             <button
               type="button"
               onClick={() => signOut({ redirectTo: "/login" })}
-              className="flex items-center gap-2 rounded-xl border border-red-500/20 bg-red-500/6 px-4 py-2.5 text-xs font-semibold text-red-400 transition-all hover:bg-red-500/10 active:scale-95 sm:text-sm"
+              className="group flex items-center gap-2 rounded-xl border border-red-500/20 bg-red-500/6 px-4 py-2.5 text-xs font-semibold text-red-400 transition-all hover:bg-red-500/10 active:scale-95 sm:text-sm"
             >
-              <LogOut size={15} />
+              <LogOut size={15} className="transition-transform group-hover:translate-x-0.5 duration-200" />
               Logout
             </button>
           </div>
         </header>
 
         {/* Welcome */}
-        <div className="mb-7">
-          <span className="mb-3 inline-flex items-center gap-2 rounded-full border border-[#303030] bg-[#1c1c1c] px-3 py-1.5 text-[11px] font-semibold tracking-wider text-neutral-400 shadow-[inset_2px_2px_5px_#101010,inset_-2px_-2px_5px_#252525]">
+        <div className="mb-7 flex flex-col">
+          <span className="mb-3 w-fit inline-flex items-center gap-2 rounded-full border border-[#303030] bg-[#1c1c1c] px-3 py-1.5 text-[11px] font-semibold tracking-wider text-neutral-400 shadow-[inset_2px_2px_5px_#101010,inset_-2px_-2px_5px_#252525]">
             <Sparkles size={13} />
             AI WORKSPACE
           </span>
 
-          <h2 className="text-2xl font-black tracking-tight sm:text-3xl">
+          <h2 className="shimmer-text text-2xl font-black tracking-tight sm:text-3xl">
             Welcome back, {user.name.split(" ")[0]}.
           </h2>
 
@@ -745,10 +759,6 @@ export default function AgentWorkspace({
                   {generationError}
                 </div>
               )}
-
-              <p className="mt-3 text-center text-xs text-neutral-600">
-                AI generation will be connected next.
-              </p>
             </section>
 
             {/* Email Preview */}
@@ -894,7 +904,8 @@ export default function AgentWorkspace({
                     !emailDraft ||
                     emailStatus === "APPROVED" ||
                     emailStatus === "READY_TO_SEND" ||
-                    emailStatus === "REJECTED"
+                    emailStatus === "REJECTED" ||
+                    emailStatus === "SENT"
                   }
                   className="flex items-center justify-center gap-2 rounded-xl border border-red-500/20 bg-red-500/5 py-3.5 text-sm font-bold text-red-400 transition hover:bg-red-500/10 disabled:cursor-not-allowed disabled:opacity-40"
                 >
@@ -906,16 +917,28 @@ export default function AgentWorkspace({
                   onClick={handleApproveEmail}
                   disabled={
                     !emailDraft ||
-                    emailStatus === "READY_TO_SEND" ||
-                    emailStatus === "APPROVED"
+                    isSending ||
+                    emailStatus === "SENT" ||
+                    emailStatus === "APPROVED" ||
+                    emailStatus === "REJECTED"
                   }
                   className="flex items-center justify-center gap-2 rounded-xl border border-green-500/20 bg-green-500/5 py-3.5 text-sm font-bold text-green-400 transition hover:bg-green-500/10 disabled:cursor-not-allowed disabled:opacity-40"
                 >
-                  <CheckCircle2 size={16} />
+                  {isSending ? (
+                    <Loader2 size={16} className="animate-spin" />
+                  ) : (
+                    <CheckCircle2 size={16} />
+                  )}
 
-                  {emailStatus === "READY_TO_SEND" || emailStatus === "APPROVED"
-                    ? "Approved"
-                    : "Approve Email"}
+                  {isSending
+                    ? "Sending..."
+                    : emailStatus === "SENT"
+                      ? "Sent"
+                      : emailStatus === "APPROVED"
+                        ? "Approved"
+                        : emailStatus === "REJECTED"
+                          ? "Rejected"
+                          : "Approve & Send"}
                 </button>
               </div>
 
@@ -931,8 +954,8 @@ export default function AgentWorkspace({
                 </p>
               )}
 
-              <p className="mt-3 text-center text-xs text-neutral-600">
-                Sending will be enabled after AI and Gmail integration.
+              <p className="mt-4 text-center text-xs text-neutral-600">
+                AI-generated response. Please verify important information.
               </p>
             </section>
           </div>
