@@ -456,7 +456,7 @@ export default function AgentWorkspace({
           </div>
         </header>
 
-        {/* Welcome */}
+
         <div className="mb-7 flex flex-col">
           <span className="mb-3 w-fit inline-flex items-center gap-2 rounded-full border border-[#303030] bg-[#1c1c1c] px-3 py-1.5 text-[11px] font-semibold tracking-wider text-neutral-400 shadow-[inset_2px_2px_5px_#101010,inset_-2px_-2px_5px_#252525]">
             <Sparkles size={13} />
