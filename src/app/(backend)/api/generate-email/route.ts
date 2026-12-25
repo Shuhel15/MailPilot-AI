@@ -1,4 +1,3 @@
-
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 
@@ -15,7 +14,7 @@ export async function POST(request: Request) {
           success: false,
           message: "Unauthorized",
         },
-        { status: 401 }
+        { status: 401 },
       );
     }
 
@@ -24,10 +23,10 @@ export async function POST(request: Request) {
     const recipientEmail = body.recipientEmail?.trim();
     const emailDescription = body.emailDescription?.trim();
     const attachmentDocumentIds: string[] = Array.isArray(
-  body.attachmentDocumentIds
-)
-  ? body.attachmentDocumentIds
-  : [];
+      body.attachmentDocumentIds,
+    )
+      ? body.attachmentDocumentIds
+      : [];
 
     if (!recipientEmail || !emailDescription) {
       return NextResponse.json(
@@ -35,7 +34,7 @@ export async function POST(request: Request) {
           success: false,
           message: "Recipient email and email description are required.",
         },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -44,22 +43,23 @@ export async function POST(request: Request) {
 
     // Start LangGraph workflow
     const result = await mailpilotGraph.invoke(
-{
-  userId: session.user.id,
-  recipientEmail,
-  emailDescription,
-  documentsInformation: "",
-  attachmentDocumentIds,
-  emailSubject: "",
-  emailBody: "",
-  emailStatus: "",
-  sources: [],
-},
+      {
+        userId: session.user.id,
+        recipientEmail,
+        emailDescription,
+        threadId,
+        documentsInformation: "",
+        attachmentDocumentIds,
+        emailSubject: "",
+        emailBody: "",
+        emailStatus: "",
+        sources: [],
+      },
       {
         configurable: {
           thread_id: threadId,
         },
-      }
+      },
     );
 
     //Return generated email and workflow information
@@ -75,7 +75,6 @@ export async function POST(request: Request) {
       threadId,
       emailStatus: result.emailStatus,
     });
-
   } catch (error) {
     console.error("LangGraph Email Generation Error:", error);
 
@@ -84,7 +83,7 @@ export async function POST(request: Request) {
         success: false,
         message: "Failed to generate email.",
       },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

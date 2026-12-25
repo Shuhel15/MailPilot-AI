@@ -17,9 +17,10 @@ model User {
   oauthStates      OAuthState[]
   gmailConnections GmailConnection[]
 
-  accounts  Account[]
-  sessions  Session[]
-  documents Document[]
+  accounts        Account[]
+  sessions        Session[]
+  documents       Document[]
+  emailDeliveries EmailDelivery[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -87,6 +88,26 @@ model GmailConnection {
   @@unique([userId, email])
 }
 
+model EmailDelivery {
+  id                String  @id @default(cuid())
+  userId            String
+  threadId          String  @unique
+  recipientEmail    String
+  subject           String  @db.Text
+  body              String  @db.Text
+  status            String  @default("PENDING")
+  providerMessageId String? @unique
+  errorMessage      String? @db.Text
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([status])
+}
+
 model Document {
   id           String  @id @default(cuid())
   userId       String
@@ -114,7 +135,8 @@ model DocumentChunk {
   project    String?
   chunkIndex Int
 
-  createdAt DateTime @default(now())
+  embedding Unsupported("vector(3072)")?
+  createdAt DateTime                     @default(now())
 
   document Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
 
