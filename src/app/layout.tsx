@@ -54,6 +54,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className={`${noto_sans.variable} ${nunito.variable} min-h-screen`}>
         <SmoothScroll>
           <div className="mx-auto w-full max-w-7xl px-6">
+            {" "}
             <Providers>
               <SiteChrome>{children}</SiteChrome>
             </Providers>

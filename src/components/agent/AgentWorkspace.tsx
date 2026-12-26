@@ -15,6 +15,7 @@ import {
   LoaderCircle,
   Trash2,
   Loader2,
+  RefreshCcw,
 } from "lucide-react";
 import toast from "react-hot-toast";
 
@@ -403,7 +404,9 @@ export default function AgentWorkspace({
         {/* Header */}
         <header className="mb-8 flex flex-col gap-5 border-b border-[#292929] pb-6 sm:mb-10 sm:flex-row sm:items-center sm:justify-between sm:pb-7">
           <div className="min-w-0">
-            <p className="mb-1 text-[10px] font-bold tracking-[0.2em] text-neutral-600">MAILPILOT</p>
+            <p className="mb-1 text-[10px] font-bold tracking-[0.2em] text-neutral-600">
+              MAILPILOT
+            </p>
             <h1 className="text-2xl font-black tracking-tight sm:text-3xl">
               Mail<span className="text-neutral-500">Pilot.</span>
             </h1>
@@ -419,7 +422,7 @@ export default function AgentWorkspace({
               <img
                 src={user.image}
                 alt="Profile"
-                className="h-10 w-10 rounded-full border border-[#414141] object-cover"
+                className="h-10 w-10 rounded-full border-2 border-[#414141] object-cover"
               />
             ) : (
               <div className="flex h-10 w-10 items-center justify-center rounded-full border border-[#333333] bg-[#202020] text-sm font-bold text-white shadow-[inset_2px_2px_5px_#101010,inset_-2px_-2px_5px_#292929]">
@@ -431,7 +434,9 @@ export default function AgentWorkspace({
               <p className="max-w-44 truncate text-sm font-semibold text-neutral-200">
                 {user.name}
               </p>
-              <p className="max-w-44 truncate text-xs text-neutral-500">{user.email}</p>
+              <p className="max-w-44 truncate text-xs text-neutral-500">
+                {user.email}
+              </p>
             </div>
 
             <a
@@ -439,7 +444,10 @@ export default function AgentWorkspace({
               href="/api/google/connect"
               className="group flex min-h-10 items-center gap-2 rounded-xl border border-[#333333] bg-[#1b1b1b] px-3 py-2.5 text-xs font-semibold text-neutral-300 shadow-[4px_4px_8px_#0d0d0d,-3px_-3px_8px_#252525] transition-all hover:text-white active:scale-95 sm:px-4 sm:text-sm"
             >
-              <Mail size={15} className="transition-transform group-hover:scale-110 duration-300 ease-in-out" />
+              <RefreshCcw size={16} strokeWidth={3}
+
+                className="transition-transform group-hover:scale-110 duration-300 ease-in-out"
+              />
               <span className="hidden sm:inline">
                 {connectedGmail ? "Reconnect Gmail" : "Connect Gmail"}
               </span>
@@ -451,12 +459,14 @@ export default function AgentWorkspace({
               onClick={() => signOut({ redirectTo: "/login" })}
               className="group flex min-h-10 items-center gap-2 rounded-xl border border-red-500/20 bg-red-500/6 px-3 py-2.5 text-xs font-semibold text-red-400 transition-all hover:bg-red-500/10 active:scale-95 sm:px-4 sm:text-sm"
             >
-              <LogOut size={15} className="transition-transform group-hover:translate-x-0.5 duration-200" />
+              <LogOut
+                size={15}
+                className="transition-transform group-hover:translate-x-0.5 duration-200"
+              />
               Logout
             </button>
           </div>
         </header>
-
 
         <div className="mb-7 flex flex-col">
           <span className="mb-3 w-fit inline-flex items-center gap-2 rounded-full border border-[#303030] bg-[#1c1c1c] px-3 py-1.5 text-[11px] font-semibold tracking-wider text-neutral-400 shadow-[inset_2px_2px_5px_#101010,inset_-2px_-2px_5px_#252525]">
@@ -510,11 +520,9 @@ export default function AgentWorkspace({
         </section>
 
         {/* Main Workspace */}
-        <div className="grid min-w-0 gap-5 md:gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        <div className="grid w-full min-w-0 grid-cols-1 gap-5 md:gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
           {/* Documents */}
-          <section
-  className={`${cardClass} self-start w-full`}
->
+          <section className={`${cardClass} self-start w-full`}>
             <div className="mb-6 flex items-start justify-between gap-3">
               <div>
                 <div className="flex items-center gap-2">
@@ -597,8 +605,12 @@ export default function AgentWorkspace({
             <div className="mt-7">
               <div className="mb-3 flex items-center justify-between">
                 <div>
-                  <h3 className="text-sm font-semibold text-neutral-200">Saved Documents</h3>
-                  <p className="mt-1 text-xs text-neutral-600">Choose PDFs to use as context for your draft.</p>
+                  <h3 className="text-sm font-semibold text-neutral-200">
+                    Saved Documents
+                  </h3>
+                  <p className="mt-1 text-xs text-neutral-600">
+                    Choose PDFs to use as context for your draft.
+                  </p>
                 </div>
 
                 <span className="text-xs text-neutral-600">
@@ -612,7 +624,9 @@ export default function AgentWorkspace({
                   Loading your documents...
                 </div>
               ) : documents.length > 0 ? (
-<div className="max-h-87.5 space-y-3 overflow-y-auto pr-2 custom-scrollbar">                  {documents.map((document) => (
+                <div className="max-h-87.5 space-y-3 overflow-y-auto pr-2 custom-scrollbar">
+                  {" "}
+                  {documents.map((document) => (
                     <div
                       key={document.id}
                       className="flex items-center justify-between gap-3 rounded-xl border border-[#303030] bg-[#171717] p-3 shadow-[inset_2px_2px_5px_#101010,inset_-2px_-2px_5px_#222222]"
@@ -701,14 +715,21 @@ export default function AgentWorkspace({
                   <Bot size={19} />
                 </span>
                 <div>
-                  <h2 className="text-lg font-bold text-white sm:text-xl">Compose an email</h2>
-                  <p className="mt-1 text-xs text-neutral-500">Tell MailPilot who it’s for and what you need.</p>
+                  <h2 className="text-lg font-bold text-white sm:text-xl">
+                    Compose an email
+                  </h2>
+                  <p className="mt-1 text-xs text-neutral-500">
+                    Tell MailPilot who it’s for and what you need.
+                  </p>
                 </div>
               </div>
 
               <div className="mt-6 space-y-5">
                 <div>
-                  <label htmlFor="recipient-email" className="mb-2 block text-sm font-semibold text-neutral-300">
+                  <label
+                    htmlFor="recipient-email"
+                    className="mb-2 block text-sm font-semibold text-neutral-300"
+                  >
                     Recipient Email
                   </label>
 
@@ -723,7 +744,10 @@ export default function AgentWorkspace({
                 </div>
 
                 <div>
-                  <label htmlFor="email-purpose" className="mb-2 block text-sm font-semibold text-neutral-300">
+                  <label
+                    htmlFor="email-purpose"
+                    className="mb-2 block text-sm font-semibold text-neutral-300"
+                  >
                     Email Purpose / Description
                   </label>
 
@@ -772,7 +796,7 @@ export default function AgentWorkspace({
                 <div>
                   <div className="flex items-center gap-2">
                     <Paperclip size={18} className="text-neutral-300" />
-                  <h2 className="text-lg font-bold text-white sm:text-xl">
+                    <h2 className="text-lg font-bold text-white sm:text-xl">
                       Email Preview
                     </h2>
                   </div>
@@ -904,7 +928,7 @@ export default function AgentWorkspace({
                 </div>
               </div>
 
-              <div className="mt-5 grid grid-cols-1 gap-3 min-[420px]:grid-cols-2">
+              <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <button
                   type="button"
                   onClick={handleRejectEmail}
