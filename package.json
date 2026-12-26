@@ -23,6 +23,7 @@
     "langchain": "^1.6.11",
     "lenis": "^1.3.32",
     "lucide-react": "^1.91.0",
+    "motion": "^15.0.3",
     "next": "16.5.1",
     "next-auth": "^5.0.0-beta.32",
     "pdf-parse": "^2.4.5",

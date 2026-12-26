@@ -3,6 +3,7 @@
 
 import { useState } from "react";
 import { ChevronDown, HelpCircle } from "lucide-react";
+import { motion } from "motion/react";
 
 const faqs = [
   {
@@ -44,7 +45,7 @@ export default function FAQ() {
     <section id="faq" className="scroll-mt-24 py-16 sm:py-24 lg:py-28">
 
       {/* Heading */}
-      <div className="mx-auto mb-10 max-w-2xl text-center sm:mb-14">
+      <motion.div initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.3 }} transition={{ duration: 0.55 }} className="mx-auto mb-10 max-w-2xl text-center sm:mb-14">
         <span className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#303030] bg-[#1c1c1c] px-4 py-2 text-xs font-semibold tracking-wider text-neutral-400 shadow-[inset_2px_2px_5px_#101010,inset_-2px_-2px_5px_#252525]">
           <HelpCircle size={14} />
           GOT QUESTIONS?
@@ -61,7 +62,7 @@ export default function FAQ() {
           Everything you need to know about MailPilot and
           how it helps simplify your email workflow.
         </p>
-      </div>
+      </motion.div>
 
       {/* Accordion */}
       <div className="mx-auto max-w-3xl space-y-3.5">
@@ -70,8 +71,9 @@ export default function FAQ() {
           const isActive = activeIndex === index;
 
           return (
-            <div
+            <motion.div
               key={faq.question}
+              initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.25 }} transition={{ duration: 0.45, delay: index * 0.05 }}
               className={`overflow-hidden rounded-2xl border bg-[#1b1b1b] transition-all duration-300 ${
                 isActive
                   ? "border-[#454545] shadow-[inset_3px_3px_7px_#101010,inset_-3px_-3px_7px_#222]"
@@ -115,7 +117,7 @@ export default function FAQ() {
                   </p>
                 </div>
               </div>
-            </div>
+            </motion.div>
           );
         })}
 

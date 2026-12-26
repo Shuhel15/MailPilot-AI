@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowUpRight, Mail, MoveUp } from "lucide-react";
 import { FaLinkedinIn, FaGithub,FaXTwitter, } from "react-icons/fa6";
+import { motion } from "motion/react";
 
 const footerLinks = {
   Product: [
@@ -17,7 +18,7 @@ const footerLinks = {
 
 export default function Footer() {
   return (
-    <footer className="border-t border-[#292929] pt-14">
+    <motion.footer initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.15 }} transition={{ duration: 0.55 }} className="border-t border-[#292929] pt-14">
       <div className="grid grid-cols-1 gap-12 pb-12 sm:grid-cols-2 lg:grid-cols-4">
         {/* Brand */}
         <div className="lg:col-span-2">
@@ -115,6 +116,6 @@ export default function Footer() {
           </Link>
         </div>
       </div>
-    </footer>
+    </motion.footer>
   );
 }

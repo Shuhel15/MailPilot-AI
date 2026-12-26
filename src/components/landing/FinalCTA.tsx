@@ -4,6 +4,7 @@ import { ArrowRight, Sparkles, MoveUpRight } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { useState } from "react";
+import { motion } from "motion/react";
 
 export default function FinalCTA() {
     const { data: session, status } = useSession();
@@ -24,7 +25,7 @@ export default function FinalCTA() {
   return (
     <section className="py-16 sm:py-24 lg:py-28">
 
-      <div className="relative overflow-hidden rounded-3xl border border-[#303030] bg-[#1b1b1b] px-5 py-14 text-center shadow-[8px_8px_25px_#0d0d0d,-5px_-5px_20px_#202020] sm:px-12 sm:py-20 lg:py-24">
+      <motion.div initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.2 }} transition={{ duration: 0.65, ease: "easeOut" }} className="relative overflow-hidden rounded-3xl border border-[#303030] bg-[#1b1b1b] px-5 py-14 text-center shadow-[8px_8px_25px_#0d0d0d,-5px_-5px_20px_#202020] sm:px-12 sm:py-20 lg:py-24">
 
         {/* Decorative Background */}
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.055),transparent_65%)]" />
@@ -85,7 +86,7 @@ export default function FinalCTA() {
           </p>
 
         </div>
-      </div>
+      </motion.div>
 
     </section>
   );

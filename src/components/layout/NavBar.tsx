@@ -13,6 +13,7 @@ import {
   SquareArrowUpRightExit,
 } from "lucide-react";
 import { signOut } from "next-auth/react";
+import { motion } from "motion/react";
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
@@ -29,7 +30,7 @@ export default function Navbar() {
 
   return (
     <nav className="sticky top-0 z-50 w-full py-4 sm:py-6">
-      <div className="relative">
+      <motion.div initial={{ opacity: 0, y: -12 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.4 }} className="relative">
         <div className="flex items-center justify-between rounded-2xl border border-[#262626] bg-[#171717] px-4 py-3 shadow-[inset_3px_3px_8px_#101010,inset_-3px_-3px_8px_#202020] sm:px-6">
 
           {/* Logo */}
@@ -184,7 +185,7 @@ export default function Navbar() {
             )}
           </div>
         </div>
-      </div>
+      </motion.div>
     </nav>
   );
 }

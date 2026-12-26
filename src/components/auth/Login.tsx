@@ -1,4 +1,4 @@
-
+"use client";
 import LoginButton from "@/components/auth/Login-button";
 import Link from "next/link";
 import {
@@ -10,6 +10,7 @@ import {
   ShieldCheck,
   Mail,
 } from "lucide-react";
+import { motion } from "motion/react";
 
 
 export default function LoginForm() {
@@ -28,7 +29,7 @@ export default function LoginForm() {
       <div className="grid w-full max-w-5xl items-center gap-14 lg:grid-cols-[1fr_0.9fr] lg:gap-20">
 
         {/* Login Section */}
-        <section className="mx-auto w-full max-w-md lg:mx-0">
+        <motion.section initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.2 }} transition={{ duration: 0.55 }} className="mx-auto w-full max-w-md lg:mx-0">
 
           {/* Brand */}
           <Link
@@ -115,10 +116,11 @@ export default function LoginForm() {
               <ArrowUpRight size={12} className="inline" />
             </Link>
           </p>
-        </section>
+        </motion.section>
 
         {/* Dashboard Preview */}
-        <aside
+        <motion.aside
+          initial={{ opacity: 0, x: 24 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true, amount: 0.2 }} transition={{ duration: 0.6, delay: 0.1 }}
           className="relative mx-auto hidden w-full max-w-md lg:block"
           aria-label="MailPilot inbox automation preview"
         >
@@ -251,7 +253,7 @@ export default function LoginForm() {
             <span>Less inbox. More headspace.</span>
             <span className="h-px w-8 bg-[#343434]" />
           </p>
-        </aside>
+        </motion.aside>
       </div>
     </section>
   );

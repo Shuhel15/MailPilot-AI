@@ -3,6 +3,7 @@ import { Mail, Bot, Workflow, ArrowRight, Check, Sparkles } from "lucide-react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { motion } from "motion/react";
 
 const steps = [
   {
@@ -51,7 +52,7 @@ export default function HowItWorks() {
   return (
     <section id="how-it-works" className="scroll-mt-24 py-16 sm:py-24 lg:py-28">
       {/* Section Heading */}
-      <div className="mx-auto mb-14 flex max-w-2xl flex-col items-center text-center sm:mb-20">
+      <motion.div initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.3 }} transition={{ duration: 0.55 }} className="mx-auto mb-14 flex max-w-2xl flex-col items-center text-center sm:mb-20">
         <span className="mb-5 w-fit inline-flex items-center gap-2 rounded-full border border-[#303030] bg-[#1c1c1c] px-4 py-2 text-xs font-semibold tracking-wider text-neutral-400 shadow-[inset_2px_2px_5px_#101010,inset_-2px_-2px_5px_#252525]">
           <Sparkles size={14} />
           SIMPLE PROCESS
@@ -65,7 +66,7 @@ export default function HowItWorks() {
           Getting started with intelligent email automation is easier than you
           think. Three simple steps to transform the way you manage your inbox.
         </p>
-      </div>
+      </motion.div>
 
       {/* Steps */}
       <div className="relative grid grid-cols-1 items-stretch gap-6 md:grid-cols-3 md:gap-5 lg:gap-6">
@@ -75,8 +76,9 @@ export default function HowItWorks() {
           const Icon = step.icon;
 
           return (
-            <div
+            <motion.div
               key={step.number}
+              initial={{ opacity: 0, y: 26 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.2 }} transition={{ duration: 0.5, delay: Number(step.number) * 0.1 }}
               className="group relative flex min-w-0 flex-col items-center text-center"
             >
               {/* Icon */}
@@ -116,7 +118,7 @@ export default function HowItWorks() {
                   <ArrowRight size={15} />
                 </div>
               )}
-            </div>
+            </motion.div>
           );
         })}
       </div>

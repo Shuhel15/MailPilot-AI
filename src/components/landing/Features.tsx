@@ -1,4 +1,4 @@
-
+"use client";
 import {
   BrainCircuit,
   Workflow,
@@ -8,6 +8,7 @@ import {
   Activity,
   ArrowUpRight,
 } from "lucide-react";
+import { motion } from "motion/react";
 
 const features = [
   {
@@ -59,7 +60,7 @@ export default function Features() {
     <section id="features" className="scroll-mt-24 py-16 sm:py-24 lg:py-28">
 
       {/* Section Heading */}
-      <div className="mx-auto mb-12 max-w-2xl text-center sm:mb-16">
+      <motion.div initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.3 }} transition={{ duration: 0.55 }} className="mx-auto mb-12 max-w-2xl text-center sm:mb-16">
 
         <span className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#303030] bg-[#1c1c1c] px-4 py-2 text-xs font-semibold tracking-wider text-neutral-400 shadow-[inset_2px_2px_5px_#101010,inset_-2px_-2px_5px_#252525]">
           <span className="h-1.5 w-1.5 rounded-full bg-green-400" />
@@ -78,7 +79,7 @@ export default function Features() {
           everything you need to make your inbox work smarter.
         </p>
 
-      </div>
+      </motion.div>
 
       {/* Feature Cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
@@ -87,11 +88,12 @@ export default function Features() {
           const Icon = feature.icon;
 
           return (
-            <div
+            <motion.div
               key={feature.number}
+              initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.15 }} transition={{ duration: 0.5, delay: Number(feature.number) * 0.06 }}
               className="group relative overflow-hidden rounded-2xl border border-[#292929] bg-[#1b1b1b] p-5 shadow-[6px_6px_15px_#0e0e0e,-4px_-4px_12px_#202020] transition-all duration-300 hover:-translate-y-1 hover:border-[#414141] hover:shadow-[8px_8px_20px_#0d0d0d,-5px_-5px_15px_#222222] sm:p-7"
             >
-              <div aria-hidden="true" className="absolute -right-12 -top-16 h-32 w-32 rounded-full bg-white/[0.025] blur-2xl transition-colors group-hover:bg-white/[0.05]" />
+              <div aria-hidden="true" className="absolute -right-12 -top-16 h-32 w-32 rounded-full bg-white/2.5 blur-2xl transition-colors group-hover:bg-white/5" />
 
               {/* Top Row */}
               <div className="relative mb-7 flex items-center justify-between sm:mb-9">
@@ -129,7 +131,7 @@ export default function Features() {
 
               </div>
 
-            </div>
+            </motion.div>
           );
         })}
 

@@ -7,13 +7,14 @@ import {
   Sparkles,
 } from "lucide-react";
 import Link from "next/link";
+import { motion } from "motion/react";
 
 export default function Hero() {
   const { status } = useSession();
   const startLink = status === "authenticated" ? "/agent" : "/login";
   return (
     <section className="relative flex flex-col items-center gap-16 py-14 sm:gap-20 sm:py-20 lg:py-24">
-      <div className="grid w-full items-center gap-12 lg:grid-cols-[0.95fr_1.05fr] lg:gap-16 xl:gap-20">
+      <motion.div initial={{ opacity: 0, y: 28 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.2 }} transition={{ duration: 0.65, ease: "easeOut" }} className="grid w-full items-center gap-12 lg:grid-cols-[0.95fr_1.05fr] lg:gap-16 xl:gap-20">
         {/* Left Content */}
         <div className="flex min-w-0 flex-col items-start">
           <div className="mb-6 inline-flex items-center gap-2.5 rounded-full border border-[#303030] bg-[#1c1c1c] px-3.5 py-2 shadow-[inset_2px_2px_5px_#101010,inset_-2px_-2px_5px_#252525] sm:mb-7 sm:px-4">
@@ -73,7 +74,7 @@ export default function Hero() {
         </div>
 
         {/* Right Dashboard Visual */}
-        <div className="relative mx-auto w-full max-w-xl lg:max-w-none">
+        <motion.div initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.2 }} transition={{ duration: 0.7, delay: 0.12, ease: "easeOut" }} className="relative mx-auto w-full max-w-xl lg:max-w-none">
           <div aria-hidden="true" className="absolute -inset-5 rounded-full bg-white/[0.035] blur-[90px] dashboard-glow sm:-inset-8" />
 
           <div className="relative overflow-hidden rounded-3xl border border-[#303030] bg-[#1b1b1b] p-4 shadow-[15px_15px_35px_#0d0d0d,-8px_-8px_25px_#202020] sm:p-6 lg:p-7">
@@ -180,8 +181,8 @@ export default function Hero() {
               </span>
             </div>
           </div>
-        </div>
-      </div>
+        </motion.div>
+      </motion.div>
     </section>
   );
 }
