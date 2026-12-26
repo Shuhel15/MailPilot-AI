@@ -1,8 +1,4 @@
-import LoginButton from "@/components/auth/Login-button";
-export default function page() {
-  return (
-    <main>
-      <LoginButton/>
-    </main>
-  )
+import LoginForm from '@/components/auth/Login';
+export default function Page() {
+  return <LoginForm />;
 }

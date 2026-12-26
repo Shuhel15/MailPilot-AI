@@ -103,27 +103,7 @@ p {
   animation: moving-line 2s linear infinite;
 }
 
-/* Dashboard floating animation */
-@keyframes float {
-  0%, 100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-10px);
-  }
-}
 
-/* Soft background glow */
-@keyframes glowPulse {
-  0%, 100% {
-    opacity: 0.35;
-    transform: scale(0.95);
-  }
-  50% {
-    opacity: 0.8;
-    transform: scale(1.08);
-  }
-}
 
 /* Progress animation */
 @keyframes progressFill {

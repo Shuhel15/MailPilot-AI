@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { Noto_Sans, Nunito } from "next/font/google";
 import "./globals.css";
-import Navbar from "@/components/layout/NavBar";
-import Footer from "@/components/layout/Footer";
 import Providers from "@/components/providers";
+import SiteChrome from "@/components/layout/SiteChrome";
+import SmoothScroll from "@/components/SmoothScroll";
 
 const noto_sans = Noto_Sans({
   variable: "--font-noto-sans",
@@ -26,13 +26,13 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${noto_sans.variable} ${nunito.variable} min-h-screen`}>
+        <SmoothScroll>
         <div className="mx-auto w-full max-w-7xl px-6">
-           <Providers>
-          <Navbar />
-          <main>{children}</main>
+          <Providers>
+            <SiteChrome>{children}</SiteChrome>
           </Providers>
-          <Footer/>
         </div>
+        </SmoothScroll>
       </body>
     </html>
   );

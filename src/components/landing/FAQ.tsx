@@ -41,16 +41,16 @@ export default function FAQ() {
   const [activeIndex, setActiveIndex] = useState<number | null>(0);
 
   return (
-    <section id="faq" className="py-24 sm:py-32">
+    <section id="faq" className="scroll-mt-24 py-16 sm:py-24 lg:py-28">
 
       {/* Heading */}
-      <div className="mx-auto mb-14 max-w-2xl text-center">
+      <div className="mx-auto mb-10 max-w-2xl text-center sm:mb-14">
         <span className="mb-5 inline-flex items-center gap-2 rounded-full border border-[#303030] bg-[#1c1c1c] px-4 py-2 text-xs font-semibold tracking-wider text-neutral-400 shadow-[inset_2px_2px_5px_#101010,inset_-2px_-2px_5px_#252525]">
           <HelpCircle size={14} />
           GOT QUESTIONS?
         </span>
 
-        <h2 className="text-4xl font-black tracking-tight text-white sm:text-5xl lg:text-6xl">
+        <h2 className="text-4xl font-black leading-[1.05] tracking-tight text-white sm:text-5xl lg:text-6xl">
           Frequently Asked
           <span className="shimmer-text mt-2 block">
             Questions.
@@ -64,7 +64,7 @@ export default function FAQ() {
       </div>
 
       {/* Accordion */}
-      <div className="mx-auto max-w-3xl space-y-3">
+      <div className="mx-auto max-w-3xl space-y-3.5">
 
         {faqs.map((faq, index) => {
           const isActive = activeIndex === index;
@@ -84,9 +84,10 @@ export default function FAQ() {
                   setActiveIndex(isActive ? null : index)
                 }
                 aria-expanded={isActive}
+                aria-controls={`faq-answer-${index}`}
                 className="flex w-full items-center justify-between gap-5 px-5 py-5 text-left sm:px-7"
               >
-                <span className="text-base font-bold text-neutral-200 transition-colors hover:text-white sm:text-lg">
+                <span className="text-left text-sm font-bold leading-6 text-neutral-200 transition-colors hover:text-white sm:text-base">
                   {faq.question}
                 </span>
 
@@ -101,6 +102,7 @@ export default function FAQ() {
               </button>
 
               <div
+                id={`faq-answer-${index}`}
                 className={`grid transition-all duration-300 ease-in-out ${
                   isActive
                     ? "grid-rows-[1fr] opacity-100"

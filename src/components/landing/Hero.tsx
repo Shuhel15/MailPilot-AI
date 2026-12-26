@@ -12,55 +12,58 @@ export default function Hero() {
   const { status } = useSession();
   const startLink = status === "authenticated" ? "/agent" : "/login";
   return (
-    <section className="relative flex flex-col items-center py-20 gap-20">
-      <div className="grid w-full items-center gap-16 lg:grid-cols-2">
+    <section className="relative flex flex-col items-center gap-16 py-14 sm:gap-20 sm:py-20 lg:py-24">
+      <div className="grid w-full items-center gap-12 lg:grid-cols-[0.95fr_1.05fr] lg:gap-16 xl:gap-20">
         {/* Left Content */}
-        <div className="flex flex-col items-start">
-          <div className="mb-7 flex items-center gap-2 rounded-full border border-[#303030] bg-[#1c1c1c] px-4 py-2 shadow-[inset_2px_2px_5px_#101010,inset_-2px_-2px_5px_#252525]">
-            <span className="h-2 w-2 rounded-full bg-green-400 shadow-[0_0_8px_#4ade80]" />
-            <span className="text-xs font-medium tracking-wide text-neutral-400">
+        <div className="flex min-w-0 flex-col items-start">
+          <div className="mb-6 inline-flex items-center gap-2.5 rounded-full border border-[#303030] bg-[#1c1c1c] px-3.5 py-2 shadow-[inset_2px_2px_5px_#101010,inset_-2px_-2px_5px_#252525] sm:mb-7 sm:px-4">
+            <span className="relative flex h-2 w-2">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-400 opacity-40" />
+              <span className="relative inline-flex h-2 w-2 rounded-full bg-green-400" />
+            </span>
+            <span className="text-[10px] font-semibold tracking-[0.12em] text-neutral-400 sm:text-xs">
               AI-POWERED EMAIL AUTOMATION
             </span>
           </div>
 
-          <h1 className="text-5xl font-black leading-[1.1] tracking-tight text-white sm:text-6xl xl:text-7xl">
+          <h1 className="max-w-2xl text-[clamp(2.8rem,7vw,5.8rem)] font-black leading-[0.99] tracking-[-0.055em] text-white">
             Your Inbox.
             <br />
             Your Rules.
             <br />
-            <span className="shimmer-text">Powered by AI.</span>
+            <span className="shimmer-text inline-block pb-1">Powered by AI.</span>
           </h1>
 
-          <p className="mt-7 max-w-lg text-base leading-8 text-neutral-400 sm:text-lg">
+          <p className="mt-6 max-w-xl text-[15px] leading-7 text-neutral-400 sm:mt-7 sm:text-lg sm:leading-8">
             Connect your email, create intelligent AI agents, and automate your
             email workflow effortlessly. Less manual work. More meaningful
             productivity.
           </p>
 
           {/* CTA Buttons */}
-          <div className="mt-10 flex flex-wrap items-center gap-5">
+          <div className="mt-8 flex w-full flex-col gap-3 min-[440px]:w-auto min-[440px]:flex-row min-[440px]:items-center sm:mt-10 sm:gap-4">
             <Link
               href={startLink}
-              className="group flex justify-center items-center text-center gap-2 rounded-xl border border-[#333] bg-[#e5e5e5] px-7 py-3.5 text-sm font-bold text-[#171717] shadow-[4px_4px_10px_#0d0d0d,-3px_-3px_8px_#252525] transition-all duration-300 hover:bg-white active:scale-95"
+              className="group flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[#333] bg-[#e5e5e5] px-6 py-3.5 text-center text-sm font-bold text-[#171717] shadow-[4px_4px_10px_#0d0d0d,-3px_-3px_8px_#252525] transition-all duration-300 hover:bg-white active:scale-[0.98] sm:px-7"
             >
               {status === "loading" ? "Loading..." : "Start Automating"}
 
               <ArrowRight
                 size={16}
                 strokeWidth={3.5}
-                className="mt-1 transition-transform duration-200 group-hover:translate-x-1"
+                className="transition-transform duration-200 group-hover:translate-x-1"
               />
             </Link>
 
             <Link
               href="#how-it-works"
-              className="rounded-xl border border-[#303030] bg-[#171717] px-7 py-3.5 text-sm font-semibold text-neutral-300 shadow-[inset_3px_3px_6px_#0d0d0d,inset_-3px_-3px_6px_#222] transition-all duration-300 hover:text-white"
+              className="flex min-h-12 items-center justify-center rounded-xl border border-[#303030] bg-[#171717] px-6 py-3.5 text-sm font-semibold text-neutral-300 shadow-[inset_3px_3px_6px_#0d0d0d,inset_-3px_-3px_6px_#222] transition-all duration-300 hover:text-white sm:px-7"
             >
               Explore Features
             </Link>
           </div>
 
-          <div className="mt-10 flex items-center gap-3 text-xs text-neutral-500">
+          <div className="mt-7 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-neutral-500 sm:mt-9">
             <span className="text-green-400">✓</span>
             Smart automation
             <span className="text-neutral-700">•</span>
@@ -70,34 +73,40 @@ export default function Hero() {
         </div>
 
         {/* Right Dashboard Visual */}
-        <div className="relative">
-          <div className="absolute inset-0 rounded-full bg-white/3 blur-[100px] dashboard-glow" />
+        <div className="relative mx-auto w-full max-w-xl lg:max-w-none">
+          <div aria-hidden="true" className="absolute -inset-5 rounded-full bg-white/[0.035] blur-[90px] dashboard-glow sm:-inset-8" />
 
-          <div className="relative rounded-3xl border border-[#303030] bg-[#1b1b1b] p-5 shadow-[15px_15px_35px_#0d0d0d,-8px_-8px_25px_#202020] dashboard-float sm:p-7">
+          <div className="relative overflow-hidden rounded-3xl border border-[#303030] bg-[#1b1b1b] p-4 shadow-[15px_15px_35px_#0d0d0d,-8px_-8px_25px_#202020] sm:p-6 lg:p-7">
+            <div aria-hidden="true" className="absolute inset-x-0 top-0 h-px bg-linear-to-r from-transparent via-white/20 to-transparent" />
             {/* Dashboard Header */}
-            <div className="flex items-center justify-between border-b border-[#303030] pb-5">
-              <div>
-                <p className="text-sm font-semibold text-white">
+            <div className="flex items-center justify-between gap-3 border-b border-[#303030] pb-4 sm:pb-5">
+              <div className="flex min-w-0 items-center gap-3">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#353535] bg-[#222] text-neutral-200">
+                  <Sparkles size={16} />
+                </span>
+                <div className="min-w-0">
+                <p className="truncate text-sm font-semibold text-white">
                   Automation Dashboard
                 </p>
                 <p className="mt-1 text-xs text-neutral-500">
                   Your AI workspace
                 </p>
+                </div>
               </div>
 
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-green-500/20 bg-green-500/10 px-3.5 py-1.5 text-sm font-medium text-green-400">
-                <span className="h-2 w-2 rounded-full bg-green-400 animate-pulse" />{" "}
-                Active
+              <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-green-500/20 bg-green-500/10 px-2.5 py-1.5 text-[11px] font-semibold text-green-400 sm:px-3.5 sm:text-xs">
+                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-green-400" />
+                Live
               </span>
             </div>
 
             {/* AI Agent Card */}
-            <div className="mt-6 rounded-2xl border border-[#303030] bg-[#171717] p-5 shadow-[inset_3px_3px_8px_#101010,inset_-3px_-3px_8px_#222]">
+            <div className="mt-4 rounded-2xl border border-[#303030] bg-[#171717] p-4 shadow-[inset_3px_3px_8px_#101010,inset_-3px_-3px_8px_#222] sm:mt-6 sm:p-5">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-medium text-neutral-400">
                   YOUR AI AGENT
                 </span>
-                <span className="text-xs text-green-400 animate-pulse">Running...</span>
+                <span className="text-[11px] text-green-400 sm:text-xs">Running</span>
               </div>
 
               <h3 className="mt-4 text-xl font-bold text-white">
@@ -146,15 +155,15 @@ export default function Hero() {
                   return (
                     <div
                       key={item.title}
-                      className="activity-item flex items-center justify-between rounded-xl border border-[#292929] bg-[#1d1d1d] px-4 py-3 shadow-lg duration-200 ease-in-out hover:scale-[1.02] hover:shadow-black/50"
+                      className="activity-item flex items-center justify-between gap-3 rounded-xl border border-[#292929] bg-[#1d1d1d] px-3 py-3 shadow-lg duration-200 ease-in-out hover:shadow-black/50 sm:px-4"
                     >
-                      <div className="flex items-center gap-3">
+                      <div className="flex min-w-0 items-center gap-3">
                         <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#262626] text-neutral-300">
                           <Icon size={16} />
                         </span>
-                        <p className="text-sm text-neutral-300">{item.title}</p>
+                        <p className="truncate text-xs text-neutral-300 sm:text-sm">{item.title}</p>
                       </div>
-                      <span className="text-xs text-neutral-600">
+                      <span className="shrink-0 text-[10px] text-neutral-600 sm:text-xs">
                         {item.time}
                       </span>
                     </div>

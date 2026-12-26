@@ -1,4 +1,8 @@
+"use client";
 import { Mail, Bot, Workflow, ArrowRight, Check, Sparkles } from "lucide-react";
+import { useSession } from "next-auth/react";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 
 const steps = [
   {
@@ -28,16 +32,32 @@ const steps = [
 ];
 
 export default function HowItWorks() {
+  const { data: session, status } = useSession();
+  const router = useRouter();
+  const [loading, setLoading] = useState(false);
+
+  const handleGetStarted = () => {
+    if (status === "loading") return;
+
+    setLoading(true);
+
+    if (session) {
+      router.push("/agent");
+    } else {
+      router.push("/login");
+    }
+  };
+
   return (
-    <section id="how-it-works" className="py-24 sm:py-32">
+    <section id="how-it-works" className="scroll-mt-24 py-16 sm:py-24 lg:py-28">
       {/* Section Heading */}
-      <div className="flex flex-col items-center mx-auto mb-20 max-w-2xl text-center">
+      <div className="mx-auto mb-14 flex max-w-2xl flex-col items-center text-center sm:mb-20">
         <span className="mb-5 w-fit inline-flex items-center gap-2 rounded-full border border-[#303030] bg-[#1c1c1c] px-4 py-2 text-xs font-semibold tracking-wider text-neutral-400 shadow-[inset_2px_2px_5px_#101010,inset_-2px_-2px_5px_#252525]">
           <Sparkles size={14} />
           SIMPLE PROCESS
         </span>
 
-        <h2 className="shimmer-text *:text-4xl font-black tracking-tight text-white sm:text-5xl lg:text-6xl">
+        <h2 className="shimmer-text text-4xl font-black leading-tight tracking-tight text-white sm:text-5xl lg:text-6xl">
           How It Works.
         </h2>
 
@@ -48,20 +68,19 @@ export default function HowItWorks() {
       </div>
 
       {/* Steps */}
-      <div className="relative grid grid-cols-1 items-stretch gap-8 md:grid-cols-3 md:gap-6">
-        {" "}
+      <div className="relative grid grid-cols-1 items-stretch gap-6 md:grid-cols-3 md:gap-5 lg:gap-6">
         {/* Connecting Line - Desktop */}
-        <div className="moving-line absolute left-[16%] right-[16%] top-10 hidden md:block" />{" "}
+        <div aria-hidden="true" className="moving-line absolute left-[16%] right-[16%] top-10 hidden md:block" />
         {steps.map((step) => {
           const Icon = step.icon;
 
           return (
             <div
               key={step.number}
-              className="group relative flex h-full flex-col items-center text-center"
+              className="group relative flex min-w-0 flex-col items-center text-center"
             >
               {/* Icon */}
-              <div className="relative z-10 mb-9 flex h-20 w-20 items-center justify-center rounded-2xl border border-[#333333] bg-[#1b1b1b] text-neutral-300 shadow-[6px_6px_14px_#0d0d0d,-5px_-5px_14px_#222222] transition-all duration-300 group-hover:-translate-y-1 group-hover:border-[#505050] group-hover:text-white">
+              <div className="relative z-10 mb-7 flex h-18 w-18 items-center justify-center rounded-2xl border border-[#333333] bg-[#1b1b1b] text-neutral-300 shadow-[6px_6px_14px_#0d0d0d,-5px_-5px_14px_#222222] transition-all duration-300 group-hover:-translate-y-1 group-hover:border-[#505050] group-hover:text-white sm:mb-9 sm:h-20 sm:w-20">
                 <Icon size={29} strokeWidth={1.6} />
 
                 <span className="absolute -right-2 -top-2 flex h-7 w-7 items-center justify-center rounded-full border border-[#414141] bg-[#242424] font-mono text-[10px] font-bold text-white shadow-[2px_2px_5px_#0d0d0d]">
@@ -70,22 +89,19 @@ export default function HowItWorks() {
               </div>
 
               {/* Card */}
-              <div className="flex min-h-62.5 w-full flex-1 flex-col rounded-2xl border border-[#292929] bg-[#1b1b1b] p-6 shadow-[6px_6px_15px_#0e0e0e,-4px_-4px_12px_#202020] transition-all duration-300 group-hover:-translate-y-1 group-hover:border-[#414141]">
-                {" "}
+              <div className="flex min-h-60 w-full flex-1 flex-col rounded-2xl border border-[#292929] bg-[#1b1b1b] p-5 shadow-[6px_6px_15px_#0e0e0e,-4px_-4px_12px_#202020] transition-all duration-300 group-hover:-translate-y-1 group-hover:border-[#414141] sm:p-6">
                 <h3 className="text-xl font-bold tracking-tight text-white sm:text-2xl">
                   {step.title}
                 </h3>
                 <p className="mt-3 text-sm leading-7 text-neutral-400">
-                  {" "}
                   {step.description}
                 </p>
                 {/* Tags */}
                 <div className="mt-5 flex flex-wrap justify-center gap-2">
-                  {" "}
                   {step.tags.map((tag) => (
                     <span
                       key={tag}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#303030] bg-[#171717] px-3 py-2 text-[11px] font-medium text-neutral-400 shadow-[inset_2px_2px_4px_#101010,inset_-2px_-2px_4px_#222]"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#303030] bg-[#171717] px-2.5 py-2 text-[10px] font-medium text-neutral-400 shadow-[inset_2px_2px_4px_#101010,inset_-2px_-2px_4px_#222] sm:px-3 sm:text-[11px]"
                     >
                       <Check size={12} className="text-green-500" />
                       {tag}
@@ -97,7 +113,6 @@ export default function HowItWorks() {
               {/* Arrow - Desktop */}
               {step.number !== "03" && (
                 <div className="absolute -right-4 top-6 z-20 hidden h-8 w-8 items-center justify-center rounded-full border border-[#383838] bg-[#1b1b1b] text-neutral-400 md:flex">
-                  {" "}
                   <ArrowRight size={15} />
                 </div>
               )}
@@ -107,22 +122,28 @@ export default function HowItWorks() {
       </div>
 
       {/* Bottom CTA */}
-      <div className="mt-16 flex flex-col items-center gap-5 text-center">
+      <div className="mt-14 flex flex-col items-center gap-5 text-center sm:mt-16">
         <p className="text-sm text-neutral-500">
           Ready to make your inbox work smarter?
         </p>
 
-        <a
-          href="/login"
-          className="group inline-flex items-center gap-2 rounded-xl border border-[#333333] bg-[#e5e5e5] px-7 py-3.5 text-sm font-bold text-[#171717] shadow-[4px_4px_10px_#0d0d0d,-3px_-3px_8px_#252525] transition-all duration-300 hover:bg-white active:scale-95"
+        <button
+          onClick={handleGetStarted}
+          disabled={status === "loading" || loading}
+          className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-[#333333] bg-[#e5e5e5] px-6 py-3.5 text-sm font-bold text-[#171717] shadow-[4px_4px_10px_#0d0d0d,-3px_-3px_8px_#252525] transition-all duration-300 hover:bg-white active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 sm:px-7"
         >
-          Get Started Now
+          {status === "loading"
+            ? "Checking..."
+            : loading
+              ? "Redirecting..."
+              : "Get Started Now"}
+
           <ArrowRight
             size={16}
             strokeWidth={3.5}
             className="transition-transform duration-200 group-hover:translate-x-1"
           />
-        </a>
+        </button>
       </div>
     </section>
   );
