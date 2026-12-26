@@ -4,15 +4,49 @@ import { emailPrompt } from "@/lib/prompts/email.prompt";
 import { searchDocuments } from "@/lib/documents/retriever";
 import { structuredGemini } from "@/lib/gemini";
 
-//Connect existing Prompt + Gemini using LCEL
+// Connect Prompt + Gemini using LCEL
 const emailGenerationChain = emailPrompt.pipe(structuredGemini);
-//RAG Email Generation Function
+
+// Remove accidentally repeated subject from the beginning of body
+function cleanEmailBody(body: string, subject: string) {
+  const lines = body.trim().split("\n");
+
+  while (lines.length > 0) {
+    const firstLine = lines[0].trim();
+
+    const subjectMatch = firstLine.match(
+      /^(subject|subject line)\s*:\s*(.*)$/i,
+    );
+
+    if (subjectMatch) {
+      lines.shift();
+      continue;
+    }
+
+    if (
+      firstLine.toLowerCase().replace(/[.!?]+$/, "") ===
+      subject
+        .trim()
+        .toLowerCase()
+        .replace(/[.!?]+$/, "")
+    ) {
+      lines.shift();
+      continue;
+    }
+
+    break;
+  }
+
+  return lines.join("\n").trim();
+}
+
+// RAG Email Generation Function
 export async function generateEmailWithRAG(input: {
   userId: string;
   recipientEmail: string;
   emailDescription: string;
 }) {
-  //Retrieve relevant document chunks
+  // Retrieve relevant document chunks
   const retrievedChunks = await searchDocuments(
     input.userId,
     input.emailDescription,
@@ -42,9 +76,14 @@ Content: ${chunk.content}
     documentsInformation,
   });
 
-  //Return email + retrieved sources
+  // Clean accidental subject repetition
+  const cleanedEmailDraft = {
+    ...emailDraft,
+    body: cleanEmailBody(emailDraft.body, emailDraft.subject),
+  };
+
   return {
-    emailDraft,
+    emailDraft: cleanedEmailDraft,
     retrievedChunks,
   };
 }
