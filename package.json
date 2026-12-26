@@ -2,12 +2,13 @@
   "name": "mailpilot",
   "version": "0.1.0",
   "private": true,
-  "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "eslint"
-  },
+"scripts": {
+  "dev": "next dev",
+  "build": "prisma migrate deploy && prisma generate && next build",
+  "start": "next start",
+  "lint": "eslint"
+},
+
   "dependencies": {
     "@auth/prisma-adapter": "^2.11.3",
     "@langchain/core": "^1.5.4",
