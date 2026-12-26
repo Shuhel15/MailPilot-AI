@@ -1,37 +1,40 @@
-# MailPilot AI
+# MailPilot
 
-MailPilot is an AI assisted email workspace built with Next.js. It provides Google sign in, a separate Gmail connection flow, AI generated email content, and per user document storage for supporting email context.
+![MailPilot AI email automation](public/opengraph-image.png)
 
-> The current workspace is still under development. The agent screen has document upload and deletion, but its Generate Email and Approve & Send controls are currently disabled. The email generation API and LangGraph workflow exist in the codebase but are not yet wired into that screen.
+MailPilot is an AI-assisted email workspace. Sign in with Google, connect a Gmail account, upload reference documents, generate a personalized email draft with Gemini, review it, and approve it for sending through Gmail.
 
-## Current features
+## Features
 
-- Landing page describing the MailPilot product.
-- Google sign in through Auth.js.
-- Connect a Gmail account with permission to send mail.
-- Upload and delete PDF, DOC, and DOCX files (up to 10 MB each). Files are stored in Cloudinary and their metadata is stored in PostgreSQL, scoped to the signed in user.
-- A Gemini based email generation endpoint that returns structured email content.
-- An in progress LangGraph email workflow with review, human approval, and Gmail sending nodes.
+- **Google sign-in** with Auth.js and a Prisma-backed PostgreSQL session.
+- **Separate Gmail connection** using Google OAuth and the Gmail send scope.
+- **Document library** scoped to the signed-in user, with Cloudinary storage and upload, list, and delete operations.
+- **PDF retrieval for email context:** PDF text is extracted, split into chunks, embedded with Gemini, and stored in PostgreSQL with pgvector. Relevant chunks can be retrieved when generating a draft.
+- **AI email drafting** through a LangGraph workflow with structured Gemini output and draft review.
+- **Human approval and Gmail sending** through the workspace workflow.
+- Landing, login, privacy, and terms pages.
 
-## Tech stack
+**Document support:** PDF, DOC, and DOCX uploads are accepted up to 10 MB. PDF files are processed and indexed for retrieval. DOC and DOCX files are stored, but text extraction and indexing are currently supported for PDFs only.
 
-- Next.js 16, React 19, and TypeScript
-- Tailwind CSS 4
+## Stack
+
+- Next.js 16, React 19, TypeScript
+- Tailwind CSS 4 and Motion
 - Auth.js with Google OAuth
-- PostgreSQL and Prisma 7
-- Cloudinary for document storage
-- Google APIs for Gmail access
-- Gemini via LangChain and LangGraph
+- PostgreSQL, Prisma 7, and pgvector
+- Cloudinary for uploaded documents
+- Google APIs for Gmail OAuth and sending
+- Gemini through LangChain and LangGraph
 
 ## Requirements
 
-- Node.js compatible with the installed Next.js version
-- A PostgreSQL database
-- Google OAuth credentials configured for the app
-- Cloudinary credentials
-- A Gemini API key
+- Node.js and npm
+- PostgreSQL with the `vector` extension available
+- Google OAuth credentials
+- Cloudinary account credentials
+- Gemini API key
 
-## Setup
+## Local setup
 
 1. Install dependencies:
 
@@ -39,39 +42,39 @@ MailPilot is an AI assisted email workspace built with Next.js. It provides Goog
    npm install
    ```
 
-2. Create a `.env` file in the project root and provide the variables below. Keep credentials private and do not commit `.env`.
+2. Create `.env` in the project root. Keep this file private and do not commit credentials.
 
    ```dotenv
-   # PostgreSQL: runtime connection and direct connection used by Prisma CLI
+   # PostgreSQL runtime and Prisma CLI connections
    DATABASE_URL="postgresql://USER:PASSWORD@HOST:5432/DATABASE?sslmode=require"
    DIRECT_URL="postgresql://USER:PASSWORD@HOST:5432/DATABASE?sslmode=require"
 
-   # Auth.js / Google sign in
+   # Auth.js Google sign-in
    AUTH_SECRET="generate-a-long-random-secret"
    AUTH_GOOGLE_ID="your-google-oauth-client-id"
    AUTH_GOOGLE_SECRET="your-google-oauth-client-secret"
 
-   # Gmail OAuth connection flow
+   # Gmail connection callback and token encryption
    GOOGLE_REDIRECT_URI="http://localhost:3000/api/auth/google/callback"
    TOKEN_ENCRYPTION_KEY="64-hex-characters-for-a-32-byte-key"
 
-   # AI and file storage
+   # Gemini and Cloudinary
    GEMINI_API_KEY="your-gemini-api-key"
    CLOUDINARY_CLOUD_NAME="your-cloud-name"
    CLOUDINARY_API_KEY="your-cloudinary-api-key"
    CLOUDINARY_API_SECRET="your-cloudinary-api-secret"
    ```
 
-   Configure the Google OAuth consent screen and credentials for the local callback URL. The sign in credentials and Gmail connection credentials use the same `AUTH_GOOGLE_ID` and `AUTH_GOOGLE_SECRET`; enable the Gmail send scope for the connection flow. Generate `TOKEN_ENCRYPTION_KEY` as 32 cryptographically random bytes encoded in hex.
+   Use a Google OAuth client configured for the Auth.js sign-in callback and the Gmail connection callback at `http://localhost:3000/api/auth/google/callback`. Enable the Gmail send scope for the Gmail connection flow. `TOKEN_ENCRYPTION_KEY` must be 32 random bytes encoded as 64 hexadecimal characters.
 
-3. Apply database migrations and generate the Prisma client:
+3. Apply database migrations and generate Prisma Client:
 
    ```bash
    npx prisma migrate deploy
    npx prisma generate
    ```
 
-   The Prisma CLI reads `DIRECT_URL`; the application connects through `DATABASE_URL`.
+   Prisma CLI uses `DIRECT_URL`; the running app uses `DATABASE_URL`. The database must support the vector type used for document embeddings.
 
 4. Start the development server:
 
@@ -79,45 +82,58 @@ MailPilot is an AI assisted email workspace built with Next.js. It provides Goog
    npm run dev
    ```
 
-   Open [http://localhost:3000](http://localhost:3000).
+   Visit [http://localhost:3000](http://localhost:3000).
 
-## Available scripts
+## Scripts
 
 | Command | Description |
 | --- | --- |
-| `npm run dev` | Start the development server |
-| `npm run build` | Build the production app |
+| `npm run dev` | Start the Next.js development server |
+| `npm run build` | Deploy Prisma migrations, generate Prisma Client, and build the app |
 | `npm run start` | Start the production server after building |
 | `npm run lint` | Run ESLint |
 
-## Main routes
+## Routes
 
 | Route | Purpose |
 | --- | --- |
 | `/` | Product landing page |
-| `/login` | Google sign in |
-| `/agent` | Authenticated email workspace |
-| `/api/generate-email` | Generate structured email content with Gemini |
-| `/api/documents` | List the signed in user's document metadata |
-| `/api/documents/upload` | Upload a document to Cloudinary |
-| `/api/documents/[documentId]` | Delete a saved document |
-| `/api/google/connect` | Start Gmail account connection |
+| `/login` | Google sign-in page |
+| `/agent` | Authenticated workspace for Gmail status, documents, and email drafts |
+| `/privacy` | Privacy information |
+| `/terms` | Terms of service |
+| `/api/documents` | List the signed-in user's documents |
+| `/api/documents/upload` | Upload a document; process and index PDFs |
+| `/api/documents/[documentId]` | Delete a document owned by the signed-in user |
+| `/api/documents/[documentId]/extract` | PDF text extraction endpoint |
+| `/api/documents/search` | Search indexed document content |
+| `/api/generate-email` | Start the authenticated email generation workflow |
+| `/api/agent/approval` | Resume a workflow with an approval or rejection decision |
+| `/api/google/connect` | Start Gmail OAuth connection |
+| `/api/auth/google/callback` | Handle Gmail OAuth callback |
 
-## Project layout
+## Project structure
 
 ```text
 src/
-  app/                 Next.js pages, layouts, and API routes
-  components/          Landing page, navigation, auth, and agent UI
-  lib/                 Auth, database, Google, Cloudinary, Gemini, and agents
+  app/
+    (frontend)/       Landing, login, agent, privacy, and terms routes
+    (backend)/api/    Auth, document, Gmail, and email workflow endpoints
+  components/         Landing, layout, auth, and workspace UI
+  lib/
+    agents/           LangGraph email generation and approval workflow
+    documents/        PDF processing, embeddings, storage, and retrieval
+    google/           Gmail OAuth helpers and message creation
 prisma/
-  schema.prisma        Database models
-  migrations/          Database migrations
+  schema.prisma       PostgreSQL data models
+  migrations/         Database migrations
+public/
+  opengraph-image.png Social preview graphic, also used above
 ```
 
-## Notes
+## Security and behavior notes
 
-- Document endpoints require an authenticated user and only return or modify that user's documents.
-- Document upload accepts PDF, DOC, and DOCX files up to 10 MB.
-- Gmail connection requests the `gmail.send` scope. Review the Google OAuth consent and deployment configuration before enabling it for other users.
-- The landing page describes the intended product; some advertised workflow capabilities are not yet available through the current UI.
+- Document APIs check the authenticated user and scope document operations to that user.
+- Gmail sending requires a connected Gmail account and user approval of the generated draft.
+- Google OAuth settings and consent requirements may differ between local development and deployment. Set the deployed callback URLs in the Google Cloud project before publishing.
+- Do not commit `.env` or expose OAuth, Cloudinary, database, or Gemini secrets.
