@@ -10,6 +10,7 @@ import {
   ChevronRight,
   SquareArrowUpRight,
   LogOut,
+  SquareArrowUpRightExit,
 } from "lucide-react";
 import { signOut } from "next-auth/react";
 
@@ -87,8 +88,8 @@ export default function Navbar() {
                 className="group flex items-center justify-center gap-2 rounded-xl border border-[#303030] bg-[#171717] px-5 py-2.5 text-sm font-semibold text-white shadow-[4px_4px_8px_#0d0d0d,-3px_-3px_8px_#222222] transition-all duration-300 hover:shadow-[inset_3px_3px_6px_#0d0d0d,inset_-3px_-3px_6px_#222222] active:scale-95"
               >
                 Get Started
-                <SquareArrowUpRight
-                  size={15}
+                <SquareArrowUpRightExit
+                 size={16} strokeWidth={3}
                   className="transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
                 />
               </Link>

@@ -15,20 +15,39 @@ export async function embedDocumentChunks(chunks: Document[]) {
     return [];
   }
 
-  // Extract text from every chunk
   const texts = chunks.map((chunk) => chunk.pageContent);
 
-  // Convert all chunk texts into numerical vectors
   const vectors = await embeddingModel.embedDocuments(texts);
 
-  // Combine original chunks with their embeddings
-  return chunks.map((chunk, index) => ({
-    content: chunk.pageContent,
-    metadata: chunk.metadata,
-    embedding: vectors[index],
-  }));
+  return chunks.map((chunk, index) => {
+    const embedding = vectors[index];
+
+    if (!embedding || embedding.length !== 3072) {
+      throw new Error(
+        `Invalid embedding at index ${index}. Expected 3072 dimensions, received ${embedding?.length ?? 0}.`
+      );
+    }
+
+    return {
+      content: chunk.pageContent,
+      metadata: chunk.metadata,
+      embedding,
+    };
+  });
 }
 
-export async function embedQueryText(query: string){
-  return embeddingModel.embedQuery(query);
+export async function embedQueryText(query: string) {
+  if (!query.trim()) {
+    throw new Error("Embedding query cannot be empty.");
+  }
+
+  const embedding = await embeddingModel.embedQuery(query);
+
+  if (embedding.length !== 3072) {
+    throw new Error(
+      `Invalid query embedding dimensions. Expected 3072, received ${embedding.length}.`
+    );
+  }
+
+  return embedding;
 }
